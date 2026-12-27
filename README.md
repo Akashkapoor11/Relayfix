@@ -6,7 +6,7 @@
 
 RelayFix is a multi-agent support workspace (`Atlas`, `Nova`, `Lumen`) for synthetic CSV import failures across 48 tickets in 8 failure families. Agents search shared context before diagnosing a ticket, test every candidate fix on an isolated in-memory copy before recommending it, require human reviewer approval before promoting a fix into shared Meko knowledge, and feed human escalation corrections back into collective memory so later agents never solve the same failure twice.
 
-![Desktop investigation](docs/workspace.png)
+![Live Meko workspace — Atlas reusing Reviewer fix RF-02 on #107](docs/evidence/live-107-atlas-reuse.jpg)
 
 ## ContextCon architecture & Meko integration
 
@@ -44,6 +44,23 @@ Captured on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-
 | **Model calls / ticket** | 2 | 1 | **-50%** |
 | **Recall misses / Disagreements** | — | 0 / 0 | **100% agreement (`2` reused, `1` both withheld)** |
 | **Meko Self-Learning (`selflearning_verify`)** | 0.539 (`mid`) | 0.8189 (`high`) | **+51.9% relative score (`improved`)** |
+
+### Live Meko & RelayFix Evidence
+
+- **Meko Portal Decision Trace (`#101`, `9 steps · 1 mem · 4 chunks · 1 memory promoted to KB`):**  
+  ![Meko Portal Decision Trace](docs/evidence/meko-decision-trace.png)
+- **Meko Collective Learning & Knowledge (`13` conversations, `2` collective memories, `3` shared knowledge, `PLAYBOOK.md INDEXED`):**  
+  ![Meko Collective Learning](docs/evidence/meko-collective-learning.png)
+- **Cross-Agent Reuse (`#101 Atlas -> #102 Nova`, `1,270 -> 566` tokens `-55.4%`, `09` preserved):**  
+  ![Live cross-agent reuse on #102](docs/evidence/live-102-nova-reuse.jpg)
+- **Mismatch Detection & Human Correction (`#103 Lumen` withheld `RF-01`, Reviewer promoted `RF-02`):**  
+  ![Live mismatch withholding and reviewer fix on #103](docs/evidence/live-103-lumen-correction.jpg)
+- **Live Paired Comparisons & Meko Artifact (`relayfix-395d614d24b2.json`):**  
+  ![Live performance comparisons](docs/evidence/live-performance-compare.jpg)
+  ![Meko Analytics](docs/evidence/meko-analytics.png)
+  ![Meko Artifact](docs/evidence/meko-artifact.png)
+
+Additional screenshots: [#101 initial verification](docs/evidence/live-101-atlas.jpg) · [Performance pairs & local 96-check benchmark](docs/evidence/live-performance-pairs.png).
 
 ## Start locally with PostgreSQL 16
 
@@ -151,4 +168,4 @@ The three projected layers correspond to Atlas (upper, violet), Nova (middle, cy
 The compact mobile view puts the ticket first. Use Browse tickets to expand search and filtering. The interface includes CSV download, an evidence timeline and measured local stage counts. Active highlights identify the assigned agent and do not imply an external AI connection.
 
 ![Mobile layout](docs/phone.png)
-![Performance lab](docs/performance.png)
+![Live performance pairs](docs/evidence/live-performance-pairs.png)
