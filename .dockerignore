@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/__pycache__
+*.db
+*.pyc
+.env*
+.venv
+.ruff_cache
+.git

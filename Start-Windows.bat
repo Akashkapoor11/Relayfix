@@ -1,0 +1,29 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+if defined DATABASE_URL goto native
+echo Starting RelayFix and PostgreSQL 16 using Docker Desktop.
+echo Open http://127.0.0.1:8000 after startup.
+docker compose up --build
+if errorlevel 1 goto failed
+exit /b
+:native
+if not exist ".venv\Scripts\python.exe" py -3.12 -m venv .venv
+if errorlevel 1 goto failed
+".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if errorlevel 1 goto failed
+if not exist "web\dist\index.html" (
+  pushd web
+  call npm ci
+  if errorlevel 1 goto failed
+  call npm run build
+  if errorlevel 1 goto failed
+  popd
+)
+echo Open http://127.0.0.1:8000 in Chrome once startup is complete.
+".venv\Scripts\python.exe" -m uvicorn main:app --host 127.0.0.1 --port 8000
+if errorlevel 1 goto failed
+exit /b
+:failed
+echo Setup failed. Check Docker Desktop or set DATABASE_URL for Python 3.12 with PostgreSQL.
+pause
