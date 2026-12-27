@@ -109,9 +109,7 @@ class MockCloud(IsolatedAsyncioTestCase):
 
         with patch.object(cloud, "client", fixture):
             self.assertFalse(await cloud.check_publication(approved))
-            self.assertFalse(
-                await cloud.check_publication(approved, conversation="c")
-            )
+            self.assertFalse(await cloud.check_publication(approved, conversation="c"))
         self.assertEqual(
             calls,
             ["conversation_create", "knowledgebase_search", "knowledgebase_search"],
@@ -135,11 +133,7 @@ class MockCloud(IsolatedAsyncioTestCase):
                 request=httpx.Request("POST", "https://example.invalid"),
                 json={
                     "choices": [
-                        {
-                            "message": {
-                                "content": '{"test":true,"op":0,"reason":"ok"}'
-                            }
-                        }
+                        {"message": {"content": '{"test":true,"op":0,"reason":"ok"}'}}
                     ],
                     "usage": None,
                 },
@@ -183,11 +177,7 @@ class MockCloud(IsolatedAsyncioTestCase):
                 request=httpx.Request("POST", url),
                 json={
                     "choices": [
-                        {
-                            "message": {
-                                "content": '{"test":true,"op":0,"reason":"ok"}'
-                            }
-                        }
+                        {"message": {"content": '{"test":true,"op":0,"reason":"ok"}'}}
                     ],
                     "usage": {
                         "total_tokens": 5,

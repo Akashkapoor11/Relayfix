@@ -33,6 +33,18 @@ flowchart LR
 | **Postgres Inside Context (AMP)** | `amp.sql`, `cloud.py` (`compatible_version`) | Optional read-only AMP PostgreSQL check gating rule compatibility by importer version |
 | **Same-Ticket Proof** | `main.py` (`compare`), `score_pairs.py`, `Comparison.tsx` | Runs identical tickets with and without recall permission (`fresh` vs `shared`) to isolate reuse savings and safety |
 
+## Measured live results (Meko + OpenRouter + PostgreSQL)
+
+Captured on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-vl:free` across 3 paired comparisons (`#102`, `#103`, `#107`), scored via `score_pairs.py` and read-back verified in Meko (`artifact_put` / `artifact_get`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`):
+
+| Metric | Fresh Diagnosis (Control) | Shared Memory (Meko Recall) | Measured Difference |
+|---|---:|---:|---|
+| **Median tokens / ticket** | 1,345 | 759 | **-586 tokens (-43.6%)** |
+| **Median latency** | 54.55 s | 21.99 s | **-59.7% median latency (24.17 s median paired saving)** |
+| **Model calls / ticket** | 2 | 1 | **-50%** |
+| **Recall misses / Disagreements** | — | 0 / 0 | **100% agreement (`2` reused, `1` both withheld)** |
+| **Meko Self-Learning (`selflearning_verify`)** | 0.539 (`mid`) | 0.8189 (`high`) | **+51.9% relative score (`improved`)** |
+
 ## Start locally with PostgreSQL 16
 
 Extract the whole archive. On Windows start Docker Desktop and double-click Start-Windows.bat. With no DATABASE_URL set, the launcher uses Docker Compose. On macOS or Linux run the same stack from the project root.
