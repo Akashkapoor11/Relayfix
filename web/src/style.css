@@ -1270,3 +1270,79 @@ summary {
 .archive pre {
   margin: 8px 0 18px;
 }
+
+.measurements {
+  margin: 20px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.stat {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(120deg, #211f3b, #141622);
+}
+.stat strong {
+  display: block;
+  font-size: clamp(22px, 2.2vw, 31px);
+  letter-spacing: -0.04em;
+  margin: 5px 0;
+}
+.stat small,
+.quality {
+  color: var(--soft);
+}
+.stat .decrease {
+  color: var(--green);
+}
+.stat .increase,
+.caution {
+  color: #ffd28e;
+}
+@media (max-width: 760px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+  .stat {
+    padding: 12px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  .stat strong {
+    text-align: right;
+  }
+  .stat small {
+    grid-column: 1/-1;
+  }
+}
+.sample {
+  border-block: 1px solid var(--border);
+  padding: 22px 0;
+  margin: 26px 0;
+}
+.examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.examples [aria-pressed="true"] {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+.sample textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: #e3f9f4;
+  border: 1px solid var(--border);
+  padding: 14px;
+  font: 14px/1.6 monospace;
+  border-radius: 10px;
+  margin: 12px 0;
+}

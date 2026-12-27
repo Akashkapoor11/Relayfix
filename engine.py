@@ -257,3 +257,21 @@ def bench():
                 )
             )
     return records
+
+
+def classify_sample(raw):
+    """Test all operations on copies without receiving a topic or ticket ID."""
+    matches = []
+    for topic, *_ in RULES:
+        sample = {"id": 0, "topic": topic, "version": "v2", "raw": raw}
+        candidate = rule(sample)
+        output, _ = verify(sample, candidate)
+        if output is not None:
+            matches.append(
+                dict(code=candidate["code"], fix=candidate["fix"], output=output)
+            )
+    return dict(
+        checked=len(RULES),
+        matches=len(matches),
+        candidate=matches[0] if len(matches) == 1 else None,
+    )

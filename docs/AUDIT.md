@@ -1,7 +1,19 @@
-# RelayFix 2.4 | PostgreSQL release review
-27 December 2026 · ContextCon Challenge 02 · Synthetic CSV support
+# RelayFix 2.5 · Verification notes
 
-**Verdict** — Live Meko + OpenRouter (`nvidia/nemotron-3.5-super-vl:free`) + Render PostgreSQL 16 verification passed on datapack `relayfix-contextcon`. Artifact read-back and Meko self-learning improvement are verified and attached in [docs/live-report.json](live-report.json) and [docs/live-selflearning.json](live-selflearning.json). Public GitHub repository is live; Render web deployment and the < 5-minute recorded video remain optional/pending.
+**Submission status** — The earlier pilot is documented below. The supplied event checklist requires a publicly accessible repository with setup instructions and a walkthrough shorter than five minutes. A public Render deployment is optional. Verify the latest commit in CI and the video URL signed out.
+
+## What changed
+
+- Reviewer corrections, publication and recovery check configured AMP compatibility. A corrected decision references its parent without inheriting the original message ID.
+- The comparison service cancels sibling work on failure. Performance separates incomplete requests, retrievals, matching files and joint withholding. The scorer checks the source decision, ticket, model, provider, measurements and deterministic file output.
+- Try an unlabelled CSV in Performance. This isolated deterministic check deliberately withholds ambiguous candidates.
+- The historical #102 conversation reference was corrected using the committed screenshot. Check it against the original export before relying on it as an external link. Native portal traces are separate from the timeline rendered by RelayFix.
+- The pilot report object has been reconstructed with the original floating-point precision. Its SHA-256 matches the recorded artifact identifier. This is an offline consistency check. The original raw export and remote artifact were not retrieved during this revision. No new live performance measurements are claimed.
+- Evidence images were cropped for privacy. Older commits can retain the original images.
+
+## Version 2.5 local checks
+
+The release suite contains 38 Python tests and 9 frontend tests. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
 
 ## Changes in 2.4
 
@@ -34,7 +46,7 @@ The live reviewer receives matching indexed policy clauses. The trace identifies
 | A human fix could be credited to the assigned agent and a missing source hidden | Name the reviewer, count withheld matches and missing sources, recover exact source IDs from current snapshots | Export checks on five browser sizes, including the rejected match |
 | Live and local durations had a common fallback | Live rows use provider workflow milliseconds only | Checked client logic and removed local duration from new cloud results |
 
-## Test evidence
+## Historical 2.4 test evidence
 
 - Backend suite, 28 tests on PostgreSQL 16.2 including the legacy migration fixture and a run from the extracted release. Competing writers, stale revisions, reviewer controls, guest isolation, reset and evidence history are covered.
 - Frontend, clean npm install from the lockfile, five Vitest tests, strict TypeScript, Prettier, production Vite build. Python lint and formatting passed.
@@ -52,7 +64,7 @@ Show #101 → #102 and then #103 → #107. The first pair establishes reuse. The
 
 Both arms use the same 48 preclassified fixtures. The shared arm assumes approval of each first success. Its 41.7% reduction measures programmed stages only. It gives no estimate of production accuracy, live latency, token savings or cost. The model roles use one configured model. CSV operations apply to the supported synthetic examples only.
 
-## Live verification evidence (27 December 2026)
+## Owner-reported live verification evidence (27 December 2026)
 
 - **Live Meko datapack (`relayfix-contextcon`, `7b1b440a-c387-4eed-857e-0308998c993e`):** `docs/PLAYBOOK.md` indexed (`1` chunk), `13` conversations logged, `2` collective memories promoted (`RF-01` from `#101`, `RF-02` human correction from `#103`), and `track_token_usage` verified (`usageTracked: true`).
 - **Live guided runs:** `#101` (`Atlas`, `1,270` tokens, `38.27s`) -> `#102` (`Nova` reused `RF-01`, `566` tokens, `22.03s`, `-55.4%` tokens). `#103` (`Lumen`, `RF-01` withheld) -> `Reviewer` (`RF-02` published) -> `#107` (`Atlas` reused `RF-02`, `962` tokens, `24.82s`).
@@ -60,7 +72,7 @@ Both arms use the same 48 preclassified fixtures. The shared arm assumes approva
 - **Artifact & self-learning ([docs/live-selflearning.json](live-selflearning.json)):** `artifact_put` + `artifact_get` read-back verified (`relayfix-395d614d24b2.json`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`). `selflearning_verify` on `2c9f67c9-a334-4fb6-9072-22f7178eb3d8` improved from `mid` (`0.539`) to `high` (`0.8189`, `"outcome": "improved"`). Live UI and Meko Portal screenshots are stored in `docs/evidence/`.
 - **Frontend & Windows verification:** `npm ci`, Prettier, strict TypeScript (`tsc --noEmit`), Vitest (`5/5`), Vite production build, `ruff check .`, `ruff format --check .`, `tests.test_outputs` + `tests.test_scores` (`5/5`), and `Start-Windows.bat` against external Render PostgreSQL 16 all passed.
 
-## Submission gates
+## Submission gates for the current release
 
 1. Verify GitHub Actions (`RelayFix checks`) passes cleanly on `https://github.com/Akashkapoor11/Relayfix` and confirm the repository is Public when signed out.
 2. *(Optional)* Deploy on Render using [docs/RENDER.md](RENDER.md) and run `tests/hosted.py`; configure `amp.sql` on an AMP PostgreSQL database if demonstrating `AMP_DATABASE_URL`.

@@ -90,10 +90,7 @@ async def client():
                     raise ValueError("Unexpected scope")
                 response = await session.call_tool(name, args)
                 if response.isError:
-                    detail = " ".join(
-                        getattr(c, "text", "") for c in response.content
-                    ).strip()
-                    raise RuntimeError(f"{name}: {detail[:240]}" if detail else name)
+                    raise RuntimeError(name)
                 if response.structuredContent:
                     return response.structuredContent
                 raw = " ".join(getattr(c, "text", "") for c in response.content)
@@ -188,6 +185,20 @@ async def publish(r, *, agent=None, conversation=None):
         return mid
 
 
+def measured_usage(raw):
+    if not isinstance(raw, dict):
+        return {}
+    fields = ("prompt_tokens", "completion_tokens", "total_tokens")
+    counts = {k: raw[k] for k in fields if type(raw.get(k)) is int and raw[k] >= 0}
+    if (
+        len(counts) == 3
+        and counts["total_tokens"]
+        != counts["prompt_tokens"] + counts["completion_tokens"]
+    ):
+        return {}
+    return counts
+
+
 async def run(t, approved, *, control=False):
     start = time.perf_counter()
     async with client() as call:
@@ -240,7 +251,7 @@ async def run(t, approved, *, control=False):
                 )
                 response.raise_for_status()
                 data = response.json()
-                token_usage = data.get("usage") or {}
+                token_usage = measured_usage(data.get("usage"))
                 usage.append(token_usage.get("total_tokens"))
                 counters.append(token_usage)
                 return json.loads(data["choices"][0]["message"]["content"])

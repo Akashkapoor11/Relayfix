@@ -14,8 +14,8 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
-from contracts import Measurement, Revision, Workspace
-from engine import TICKETS, bench, content, investigate, rule, verify
+from contracts import Measurement, Revision, Sample, SampleCheck, Workspace
+from engine import TICKETS, bench, classify_sample, content, investigate, rule, verify
 from storage import StaleRevision, Store
 
 LIVE = os.getenv("RELAY_MODE") == "live"
@@ -57,7 +57,40 @@ def live_request(req):
 def root_error(exc):
     while isinstance(exc, BaseExceptionGroup) and exc.exceptions:
         exc = exc.exceptions[0]
-    return f"{type(exc).__name__}: {exc}"
+    return type(exc).__name__
+
+
+async def compare_live(ticket, approved):
+    import cloud
+
+    # Cancel and await the sibling if either arm fails.
+    async with asyncio.TaskGroup() as group:
+        fresh = group.create_task(cloud.run(ticket, None, control=True))
+        shared = group.create_task(cloud.run(ticket, approved))
+    return fresh.result(), shared.result()
+
+
+async def check_compatibility(candidate):
+    if not os.getenv("AMP_DATABASE_URL"):
+        return []
+    import cloud
+
+    try:
+        compatible = await asyncio.wait_for(
+            cloud.compatible_version(candidate["code"], candidate["version"]), 10
+        )
+    except Exception:
+        raise HTTPException(
+            502, "Compatibility check unavailable. Try again."
+        ) from None
+    if not compatible:
+        raise HTTPException(409, "This rule is unsupported for the importer version.")
+    return [
+        [
+            "AMP version check",
+            candidate["code"] + " supported for " + candidate["version"],
+        ]
+    ]
 
 
 def auth(req):
@@ -158,6 +191,12 @@ def benchmark():
     return bench()
 
 
+@app.post("/api/sample", response_model=SampleCheck)
+def sample_check(sample: Sample):
+    # Stateless diagnostic. Never creates a shared rule or a provider conversation.
+    return classify_sample(sample.raw)
+
+
 @app.post("/api/{action}/{tid}", response_model=Revision)
 async def update(
     action: Literal[
@@ -196,6 +235,7 @@ async def update(
         candidate = rule(alternate)
         if live:
             candidate["approvalId"] = uuid.uuid4().hex
+        checks = await check_compatibility(candidate) if live else []
         out, note = verify(alternate, candidate)
         if not out:
             raise HTTPException(
@@ -211,7 +251,9 @@ async def update(
             recalled=False,
             human=True,
             trace=prior["trace"]
-            + [["Reviewer correction", candidate["fix"]], ["Retested", note]],
+            + [["Reviewer correction", candidate["fix"]]]
+            + checks
+            + [["Retested", note]],
             runId=str(uuid.uuid4()),
             parentRun=prior["runId"],
         )
@@ -220,6 +262,7 @@ async def update(
             "elapsedMs",
             "modelCalls",
             "remoteTrace",
+            "messageId",
             "conversation",
             "us",
             "matchedMemory",
@@ -250,15 +293,11 @@ async def update(
                 409, "Select a repeat ticket with an active approved source."
             )
         if live:
-            import cloud
-
             try:
                 # Both arms use the same search, model and review path. Only one
                 # is allowed to use the approved memory. Neither can publish.
                 fresh, shared = await asyncio.wait_for(
-                    asyncio.gather(
-                        cloud.run(t, None, control=True), cloud.run(t, approved)
-                    ),
+                    compare_live(t, approved),
                     95,
                 )
             except Exception as exc:
@@ -267,9 +306,21 @@ async def update(
                     request.state.request_id,
                     root_error(exc),
                 )
+                failures = s.setdefault("failedComparisons", [])
+                failures.insert(
+                    0,
+                    dict(
+                        ticket=tid,
+                        at=int(time.time()),
+                        originRun=approved["originRun"],
+                        requestId=request.state.request_id,
+                    ),
+                )
+                del failures[100:]
+                await run_in_threadpool(store.save, sid, rev, s)
                 raise HTTPException(
                     502,
-                    "Pair incomplete. Check provider traces and usage before retrying.",
+                    "Pair incomplete. Check usage and refresh before retrying.",
                 ) from None
         else:
             fresh, shared = investigate(t, None), investigate(t, approved)
@@ -344,6 +395,7 @@ async def update(
                     409,
                     "No matching shared fix yet. Check indexing and promotion in Meko.",
                 )
+            await check_compatibility(r)
             del pending[topic]
         elif live:
             import cloud
@@ -353,6 +405,7 @@ async def update(
                 raise HTTPException(
                     409, "Reconcile the previous publication in Meko first."
                 )
+            await check_compatibility(r)
             s["pending"][topic] = prior["runId"]
             await run_in_threadpool(store.save, sid, rev, s)
             rev += 1

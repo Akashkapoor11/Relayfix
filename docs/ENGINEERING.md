@@ -1,4 +1,4 @@
-# RelayFix 2.2 engineering notes
+# RelayFix 2.5 engineering notes
 
 ## Runtime
 
@@ -46,3 +46,11 @@ A live verification assigns a unique approval reference and shows it in the prev
 If nothing was promoted, leave the ticket pending and have the operator inspect Meko. There is no automatic retry or cancellation after an uncertain external write. Use a new synthetic datapack for a clean rehearsal. Complete any pending 2.0 work before upgrading because previous previews lack unique approval references.
 
 Performance links each successful reuse to the original decision ID. If that decision has left the 100-row history, the current ticket snapshot is eligible only if its ID still matches. A missing pair is counted. Human corrections show Reviewer as the source and carry the escalation trace. Read the count of withheld matches alongside the successful pairs.
+
+## Measurement and review
+
+The inbox selects an approved rule by topic. The active Inbox comparison must also match its origin run. Historical comparisons remain in Performance after retirement. The export includes up to 24 completed pairs and up to 100 retained provider failures. Those lists have independent retention windows. Conflicts, disconnects and interrupted requests may need separate accounting. A failed comparison cancels the sibling task. Providers may bill work already received.
+
+The optional AMP policy runs during diagnosis and before accepting a reviewer correction, sending a new promotion or activating a reconciled entry. A rejected or unavailable gate cannot activate a new rule. A reviewer correction retains the parent decision ID and drops the original provider identifiers. Retiring a local rule does not erase data in Meko.
+
+The stateless sample endpoint accepts one synthetic CSV string of at most 1,024 characters. It checks the same data against eight importer v2 operations without accepting an issue category. Exactly one passing operation produces a preview. Zero or multiple matches require a reviewer. This path makes no provider calls and does not publish memory.

@@ -33,6 +33,8 @@ const run = z.looseObject({
   conversation: text.optional(),
   remoteTrace: text.nullish(),
   messageId: text.nullish(),
+  usageTracked: z.boolean().optional(),
+  provider: text.optional(),
   usage: count.nullish(),
   elapsedMs: z.number().nonnegative().optional(),
   us: z.number().nonnegative().optional(),
@@ -55,6 +57,16 @@ export const workspace = revision
           originRun: text,
           fresh: run,
           shared: run,
+        }),
+      )
+      .optional(),
+    failedComparisons: z
+      .array(
+        z.object({
+          ticket: count,
+          at: count,
+          originRun: text,
+          requestId: text,
         }),
       )
       .optional(),

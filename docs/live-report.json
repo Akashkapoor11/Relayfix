@@ -4,7 +4,8 @@
     "content_hash": "395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb",
     "readBackVerified": true,
     "datapack_id": "7b1b440a-c387-4eed-857e-0308998c993e",
-    "datapack_name": "relayfix-contextcon"
+    "datapack_name": "relayfix-contextcon",
+    "provenance": "Historical owner-reported read-back. The report payload is reconstructed at original precision from published measurements and matches the recorded digest. No new provider retrieval."
   },
   "report": {
     "method": "Same input, both search Meko, control ignores approved fixes. Completed pairs only. Positive difference means lower use with recall.",
@@ -24,7 +25,7 @@
       "inputUSDPerMillion": null,
       "milliseconds": {
         "freshMedian": 54554.14,
-        "medianPairedSaving": 24171.24,
+        "medianPairedSaving": 24171.239999999998,
         "pairs": 3,
         "sharedMedian": 21986.41
       },
@@ -71,9 +72,10 @@
       "status": "Reused",
       "rule": "RF-01",
       "source": 101,
-      "conversation": "fb91213d7e854fe7883f4092bbc6cb",
+      "conversation": "fb91213d7e854fe7883f0f4092bbc6cb",
       "tokens": 566,
-      "elapsedMs": 22031.62
+      "elapsedMs": 22031.62,
+      "reference_source": "Transcribed from docs/evidence/live-102-nova-reuse.jpg. Confirm against the original portal export."
     },
     "103_initial": {
       "agent": "Lumen",

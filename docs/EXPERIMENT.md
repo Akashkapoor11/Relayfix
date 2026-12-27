@@ -26,3 +26,9 @@ For a simple model-only estimate, add --input-rate and --output-rate with the re
 ## Regression matrix
 
 Run python evaluate.py from the project root. It regenerates docs/replay-results.json. These 300 constructed cases test the verifier with a known candidate and expected output. The 48 inbox tickets and the 96 local benchmark rows are separate. This test does not evaluate semantic retrieval or model accuracy and is not an unseen dataset. The first pass identified 36 false approvals on already-correct inputs. The repaired verifier checks the specific defect before approving a transformation.
+
+## Read the comparison cards
+
+Changes use 100 × (shared median − fresh median) / fresh median and only complete measurement pairs. A negative number means a reduction. A zero baseline has no defined percentage. Matching nonempty outputs, joint withholding and different outcomes are separate. Verified reuse also requires an actual recall. Keep a separate log of dropped or interrupted requests. Export failures before resetting the sandbox.
+
+For the historical pilot, the report object inside live-report.json reproduces the recorded digest when serialized by the same sorted, indented JSON encoder without a trailing newline. The wrapper includes metadata and is not the hashed payload. Run `python -m unittest discover -s tests -p test_report.py` to check the fixture offline.

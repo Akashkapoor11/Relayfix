@@ -59,12 +59,14 @@ class Run(BaseModel):
     matchedMemory: str | None = None
     remoteTrace: str | None = None
     messageId: str | None = None
-    elapsedMs: float | None = None
+    elapsedMs: float | None = Field(
+        default=None, ge=0, allow_inf_nan=False, strict=True
+    )
     us: float | None = None
-    usage: int | None = None
-    modelCalls: int | None = None
-    prompt_tokens: int | None = None
-    completion_tokens: int | None = None
+    usage: int | None = Field(default=None, ge=0, strict=True)
+    modelCalls: int | None = Field(default=None, ge=0, strict=True)
+    prompt_tokens: int | None = Field(default=None, ge=0, strict=True)
+    completion_tokens: int | None = Field(default=None, ge=0, strict=True)
     usageTracked: bool | None = None
 
 
@@ -74,6 +76,13 @@ class Trial(BaseModel):
     originRun: str
     fresh: Run
     shared: Run
+
+
+class FailedComparison(BaseModel):
+    ticket: int
+    at: int
+    originRun: str
+    requestId: str
 
 
 class Event(BaseModel):
@@ -89,6 +98,7 @@ class Workspace(BaseModel):
     runs: dict[str, Run]
     decisions: list[Run] = Field(default_factory=list)
     bank: dict[str, Rule]
+    failedComparisons: list[FailedComparison] = Field(default_factory=list)
     trials: list[Trial] = Field(default_factory=list)
     pending: dict[str, str] = Field(default_factory=dict)
     live: bool
@@ -107,3 +117,20 @@ class Measurement(BaseModel):
     steps: int
     microseconds: float
     tokens: int | None
+
+
+class Sample(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    raw: str = Field(min_length=1, max_length=1024)
+
+
+class SampleCandidate(BaseModel):
+    code: str
+    fix: str
+    output: str
+
+
+class SampleCheck(BaseModel):
+    checked: int
+    matches: int
+    candidate: SampleCandidate | None

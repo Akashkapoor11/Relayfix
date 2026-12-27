@@ -1,10 +1,18 @@
-# RelayFix 2.4
+# RelayFix 2.5
 
 **ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
 [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
 
-RelayFix is a multi-agent support workspace (`Atlas`, `Nova`, `Lumen`) for synthetic CSV import failures across 48 tickets in 8 failure families. Agents search shared context before diagnosing a ticket, test every candidate fix on an isolated in-memory copy before recommending it, require human reviewer approval before promoting a fix into shared Meko knowledge, and feed human escalation corrections back into collective memory so later agents never solve the same failure twice.
+**A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
+
+### Three minutes with RelayFix
+
+1. **Teach Atlas** — Investigate #101 and publish the verified semicolon rule. Open #102 to see Nova reuse it without losing the leading zero in `09`.
+2. **Challenge the memory** — Open #103. Its address contains a comma inside quotes. Lumen retrieves the earlier fix, but the verifier withholds it. Test and publish the reviewer’s correction. Open #107 to see Atlas use that correction.
+3. **Inspect the result** — In Performance, compare a repeat against fresh diagnosis. Inspect the two traces, the sample sizes and the withheld outcomes. Try an unlabelled synthetic CSV and select Ambiguous to see why overlapping rules need review.
+
+The guided inbox uses 48 preclassified fixtures across eight families. Atlas, Nova and Lumen are named support roles with one configured model. The separate unlabelled sample check uses deterministic verification on the server, writes no workspace records and sends nothing to the AI providers.
 
 ![Live Meko workspace — Atlas reusing Reviewer fix RF-02 on #107](docs/evidence/live-107-atlas-reuse.jpg)
 
@@ -19,31 +27,34 @@ flowchart LR
     Meko -->|"conversation_create + add_message + track_token_usage"| Trace["Conversations & Token Traces"]
     Meko -->|"memory_add -> memory_promote"| Promote["Human-Approved Promotion"]
     API -->|"Optional version gate (amp.sql)"| AMP["Meko AMP PostgreSQL"]
-    API -->|"Bounded JSON op + review"| LLM["OpenAI Model (cloud.py)"]
+    API -->|"Bounded JSON op + review"| LLM["OpenRouter or OpenAI (cloud.py)"]
     API -->|"Copy-only deterministic check"| Verifier["CSV Verifier (engine.py)"]
     Evidence["Owner CLI (meko_evidence.py)"] -->|"artifact_put/get + selflearning_*"| Meko
 ```
 
 | Meko / Data Capability | Where Used | Purpose in RelayFix |
 |---|---|---|
-| **Conversations & Traces** | `cloud.py` (`conversation_create`, `conversation_add_message`, `track_token_usage`) | Persists every ticket investigation, trace steps, `trace_id`, and model token usage in Meko |
+| **Conversations & Traces** | `cloud.py` (`conversation_create`, `conversation_add_message`, `track_token_usage`) | Stores investigation messages. Native trace and message IDs depend on the provider response. Token tracking reports confirmation separately. |
 | **Search Before Solving** | `cloud.py` (`context_search`, `knowledgebase_search`) | Checks collective memory and `docs/PLAYBOOK.md` before invoking diagnosis |
 | **Learn From Every Fix & People** | `cloud.py` + `main.py` (`memory_add`, `memory_promote`, `resolve`, `reconcile`) | Promotes only reviewer-confirmed fixes (including `#103` human correction -> `#107` reuse) with pending-index recovery |
 | **Artifacts & Self-Learning** | `meko_evidence.py` (`artifact_put`, `artifact_get`, `selflearning_status`, `selflearning_query_log`, `selflearning_verify`) | Uploads SHA-256 verified aggregate comparison reports and replays weak queries |
 | **Postgres Inside Context (AMP)** | `amp.sql`, `cloud.py` (`compatible_version`) | Optional read-only AMP PostgreSQL check gating rule compatibility by importer version |
 | **Same-Ticket Proof** | `main.py` (`compare`), `score_pairs.py`, `Comparison.tsx` | Runs identical tickets with and without recall permission (`fresh` vs `shared`) to isolate reuse savings and safety |
 
-## Measured live results (Meko + OpenRouter + PostgreSQL)
+## Three-pair pilot · Meko, OpenRouter and PostgreSQL
 
-Captured on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-vl:free` across 3 paired comparisons (`#102`, `#103`, `#107`), scored via `score_pairs.py` and attached in [docs/live-report.json](docs/live-report.json) and [docs/live-selflearning.json](docs/live-selflearning.json) (read-back verified in Meko via `artifact_put` / `artifact_get`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`):
+The project owner recorded this pilot on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-vl:free` across 3 paired comparisons (`#102`, `#103`, `#107`), scored via `score_pairs.py` and attached in [docs/live-report.json](docs/live-report.json) and [docs/live-selflearning.json](docs/live-selflearning.json) (read-back verified in Meko via `artifact_put` / `artifact_get`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`):
 
 | Metric | Fresh Diagnosis (Control) | Shared Memory (Meko Recall) | Measured Difference |
 |---|---:|---:|---|
 | **Median tokens / ticket** | 1,345 | 759 | **-586 tokens (-43.6%)** |
 | **Median latency** | 54.55 s | 21.99 s | **-59.7% median latency (24.17 s median paired saving)** |
 | **Model calls / ticket** | 2 | 1 | **-50%** |
-| **Recall misses / Disagreements** | — | 0 / 0 | **100% agreement (`2` reused, `1` both withheld)** |
+| **Recall misses / Disagreements** | — | 0 / 0 | **2 matching CSV outputs and 1 joint withholding** |
 | **Meko Self-Learning (`selflearning_verify`)** | 0.539 (`mid`) | 0.8189 (`high`) | **+51.9% relative score (`improved`)** |
+
+Both arms searched Meko. The experiment isolates permission to reuse a fix. The percentages compare medians, while the median of paired latency differences is a separate measure. These three cases cannot establish general accuracy or dollar savings. The screenshots show the original pilot UI. The historical report stores the full precision needed to reproduce its SHA-256. See [verification notes](docs/AUDIT.md) for provenance and limits.
+
 
 ### Live Meko & RelayFix Evidence
 
@@ -81,7 +92,7 @@ $env:DATABASE_URL = "postgresql://user:password@localhost:5432/relayfix"
 .\Start-Windows.bat
 ```
 
-This path requires the Windows Python 3.12 launcher. The ZIP includes the compiled UI. For Linux or macOS use the following environment setting before the source build.
+This path requires the Windows Python 3.12 launcher. A GitHub source download requires Node.js 24 and npm for the first build. A packaged build with web/dist can start without Node. After changing frontend source, run `Start-Windows.bat --rebuild` with Node installed. For Linux or macOS use the following environment setting before the source build.
 
 ```sh
 export DATABASE_URL='postgresql://user:password@localhost:5432/relayfix'
@@ -115,11 +126,11 @@ During development, run npm run dev in web in another terminal. Vite proxies /ap
 
 ## Render
 
-Commit the source contents to a GitHub repository with render.yaml in the root. The generated dist is intentionally ignored in Git. On Render select New → Blueprint, connect the repository, review the paid web and database plans before confirming, and inspect /health after the build. The Dockerfile builds React and serves it through FastAPI on PORT. The API and UI share one origin. The Blueprint requests Singapore, paid compute, internal Postgres and no public database access. There is no need to expose a database URL to Vite. Never commit .env files. Render itself and Docker image creation were not tested in this workspace.
+Commit the source contents to a GitHub repository with render.yaml in the root. The generated dist is intentionally ignored in Git. On Render select New → Blueprint, connect the repository, review the paid web and database plans before confirming, and inspect /health after the build. The Dockerfile builds React and serves it through FastAPI on PORT. The API and UI share one origin. The Blueprint requests Singapore, paid compute, internal Postgres and no public database access. There is no need to expose a database URL to Vite. Never commit .env files. Run CI on this revision and verify the public address separately.
 
 ## Live sponsor integration checklist
 
-This code path needs an actual account smoke test. Local sandbox success does not establish Meko access. Use a disposable synthetic datapack. Upload docs/PLAYBOOK.md to the Meko knowledge base. Keep any real customer information out of this app. Configure server secrets through Render.
+Repeat the account smoke test on your demonstration deployment. Local sandbox success does not establish Meko access. Use a disposable synthetic datapack. Upload docs/PLAYBOOK.md to the Meko knowledge base. Keep any real customer information out of this app. Configure server secrets through Render.
 
 | Variable | Use |
 |---|---|

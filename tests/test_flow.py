@@ -1,3 +1,4 @@
+import asyncio
 import os
 import unittest
 from unittest.mock import patch
@@ -6,7 +7,7 @@ from fastapi.testclient import TestClient
 from pg_fixture import isolated_database
 
 import main
-from engine import TICKETS, bench, rule, verify
+from engine import TICKETS, bench, investigate, rule, verify
 
 
 class TestFlow(unittest.TestCase):
@@ -29,6 +30,96 @@ class TestFlow(unittest.TestCase):
         res = self.c.post(f"/api/{op}/{k}?rev={rev}", headers={"X-Relay": "1"})
         self.assertEqual(res.status_code, code, res.text)
         return self.state()
+
+    def test_correction_and_publish_check_current_version(self):
+        with (
+            patch.object(main, "LIVE", True),
+            patch.dict(
+                os.environ,
+                {
+                    "REVIEW_KEY": "test",
+                    "MEKO_DATAPACK_ID": "fixture",
+                    "AMP_DATABASE_URL": "mock",
+                },
+            ),
+            patch(
+                "cloud.run",
+                return_value=dict(
+                    investigate(TICKETS[103], None),
+                    messageId="old",
+                    conversation="original",
+                ),
+            ),
+            patch(
+                "cloud.compatible_version",
+                side_effect=[False, TimeoutError(), True, False],
+            ) as gate,
+            patch("cloud.publish") as publish,
+        ):
+            self.c.headers["x-review-key"] = "test"
+            self.post("run", 103)
+            for code in (409, 502):
+                self.assertEqual(
+                    self.post("resolve", 103, code)["runs"]["103"]["status"],
+                    "Escalated",
+                )
+            correction = self.post("resolve", 103)["runs"]["103"]
+            self.assertNotIn("messageId", correction)
+            self.assertNotIn("conversation", correction)
+            self.assertTrue(correction["parentRun"])
+            self.assertEqual(self.state()["decisions"][1]["messageId"], "old")
+            trace = correction["trace"]
+            self.assertIn(["AMP version check", "RF-02 supported for v2"], trace)
+            self.assertFalse(self.post("publish", 103, 409).get("pending"))
+            gate.assert_awaited_with("RF-02", "v2")
+            publish.assert_not_awaited()
+
+    def test_failed_pair_retained_without_partial_score(self):
+        with (
+            patch.object(main, "LIVE", True),
+            patch.dict(
+                os.environ,
+                {
+                    "REVIEW_KEY": "test",
+                    "MEKO_DATAPACK_ID": "fixture",
+                    "AMP_DATABASE_URL": "",
+                },
+            ),
+            patch("cloud.run", return_value=investigate(TICKETS[101], None)),
+            patch("cloud.publish", return_value="m"),
+        ):
+            self.c.headers["x-review-key"] = "test"
+            self.post("run", 101)
+            self.post("publish", 101)
+            with (
+                patch("main.compare_live", side_effect=RuntimeError("private detail")),
+                self.assertLogs(level="ERROR") as logs,
+            ):
+                state = self.post("compare", 102, 502)
+            self.assertNotIn("private detail", str(logs.output))
+            self.assertEqual(state["failedComparisons"][0]["ticket"], 102)
+            self.assertFalse(state.get("trials"))
+
+    def test_unlabelled_samples_are_ephemeral(self):
+        before = self.state()
+
+        def check(body, code=200):
+            r = self.c.post("/api/sample", json=body, headers={"X-Relay": "1"})
+            self.assertEqual(r.status_code, code)
+            return r.json()
+
+        with patch("cloud.run") as remote:
+            ok = check({"raw": "id;city;qty\n9067;Agra;03"})
+            self.assertEqual(ok["candidate"]["output"], "id,city,qty\n9067,Agra,03")
+            self.assertEqual(ok["checked"], 8)
+            ambiguous = check({"raw": 'id,city,qty\n42,"Agra, IN",08'})
+            self.assertGreater(ambiguous["matches"], 1)
+            self.assertIsNone(ambiguous["candidate"])
+            self.assertIsNone(check({"raw": "broken"})["candidate"])
+            check({"raw": "x" * 1025}, 422)
+            check({"raw": "x", "topic": "Column count"}, 422)
+            remote.assert_not_called()
+        self.assertEqual(self.state(), before)
 
     def test_story(self):
         self.post("run", 101)
@@ -135,7 +226,9 @@ class TestFlow(unittest.TestCase):
             ),
             patch("cloud.run", return_value=investigate(TICKETS[101], None)),
             patch("cloud.publish", side_effect=TimeoutError) as publish,
-            patch("cloud.check_publication", side_effect=[False, True]) as check,
+            patch("cloud.check_publication", side_effect=[False, True, True]) as check,
+            patch.dict(os.environ, {"AMP_DATABASE_URL": "mock"}),
+            patch("cloud.compatible_version", side_effect=[True, False, True]),
         ):
             self.c.headers["x-review-key"] = "test"
             self.post("run", 101)
@@ -146,12 +239,15 @@ class TestFlow(unittest.TestCase):
             self.post("run", 101, 409)
             self.post("publish", 101, 409)
             self.assertFalse(self.post("reconcile", 101, 409)["bank"])
+            denied = self.post("reconcile", 101, 409)
+            self.assertTrue(denied["pending"])
+            self.assertFalse(denied["bank"])
             accepted = self.post("reconcile", 101)
             self.assertEqual(accepted["bank"]["Column count"]["source"], 101)
             self.assertFalse(accepted["pending"])
             self.post("reconcile", 101, 409)
             publish.assert_awaited_once()
-            self.assertEqual(check.await_count, 2)
+            self.assertEqual(check.await_count, 3)
 
     def test_address_preservation(self):
         with patch.dict(TICKETS[103], raw='id,city,qty\n103,"Portland, OR",08'):
@@ -185,3 +281,30 @@ class TestFlow(unittest.TestCase):
         self.post("retire", 101)
         self.post("compare", 102, 409)
         self.assertFalse(self.post("reset", 101).get("trials"))
+
+
+class ComparisonFailure(unittest.IsolatedAsyncioTestCase):
+    async def test_failure_stops_sibling(self):
+        for failed_control in (False, True):
+            await self.check_direction(failed_control)
+
+    async def check_direction(self, failed_control):
+        started = asyncio.Event()
+        stopped = asyncio.Event()
+
+        async def run(ticket, approved, control=False):
+            if control == failed_control:
+                await started.wait()
+                raise RuntimeError("sensitive upstream detail")
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopped.set()
+
+        with patch("cloud.run", run), self.assertRaises(ExceptionGroup) as failure:
+            await asyncio.wait_for(
+                main.compare_live(TICKETS[102], rule(TICKETS[101])), 2
+            )
+        self.assertTrue(stopped.is_set())
+        self.assertEqual(main.root_error(failure.exception), "RuntimeError")

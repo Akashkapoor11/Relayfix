@@ -1,7 +1,7 @@
-# RelayFix 2.4 | ContextCon submission review
+# RelayFix 2.5 | ContextCon submission review
 
 **Challenge 02 — Never Solve It Twice**  
-Reviewed against the supplied ContextCon overview and Challenge 02 brief. **Live Meko + OpenRouter + PostgreSQL verification is complete** on datapack `relayfix-contextcon` (`7b1b440a-c387-4eed-857e-0308998c993e`), and the public repository is live at `https://github.com/Akashkapoor11/Relayfix`. Only the final < 5-minute demo video recording (and optional Render deployment / 24-pair expansion) remain.
+The public repository contains a three-pair Meko and OpenRouter pilot. Version 2.5 adds local regression checks. Verify the revised live flow and CI after publishing this revision, then attach the required recording. Render hosting and the wider 24-pair experiment are optional.
 
 ## What the brief requires
 
@@ -10,7 +10,7 @@ Pick one theme. The eight themes are alternatives. The example fraud investigati
 | Requirement | Implementation | Verified Live Evidence |
 |---|---|---|
 | Meko context layer | Live mode calls Meko over MCP (`https://mcp.mekodata.ai/mcp`) for each investigation. Sandbox is a separate local simulation. | Verified on `relayfix-contextcon` (`7b1b440a-c387-4eed-857e-0308998c993e`): 13 conversations, 5 memories, 2 collective memories, 3 shared knowledge items, 1 artifact. |
-| Search before solving | `cloud.py` calls `context_search` and `knowledgebase_search` before model diagnosis. Only a matching approved fix can skip diagnosis. The reviewer receives the matching allowlisted playbook clause when found. | `docs/PLAYBOOK.md` indexed; every live trace shows `Knowledge check` + `Context search` before model calls. |
+| Search before solving | `cloud.py` calls `context_search` and `knowledgebase_search` before model diagnosis. Only a matching approved fix can skip diagnosis. The reviewer receives the matching allowlisted playbook clause when found. | `docs/PLAYBOOK.md` indexed; the guided examples show `Knowledge check` + `Context search` before model calls. |
 | Learn from every fix | Each new verified rule can be reviewed, stored with `memory_add` and promoted with `memory_promote`. Repeat applications record outcomes in conversations rather than duplicating the rule. | `#101` promoted `RF-01` (`49f5e64a-21bb-4bfc-901b-70026ad98911`) -> `knowledgebase_search` rerank score `0.999` -> reused by Nova on `#102`. |
 | Learn from people | `#103` first rejects the semicolon fix. A reviewer tests the quoted address correction before approval. `#107` can then recall `RF-02`. | Verified live: Lumen withheld `#103`, Reviewer published `RF-02`, and Atlas recalled `RF-02` on `#107` (`21f6a99ce78b4898b15f92170f5414e0`). |
 | At least 30 recurring tickets | The inbox has 48 synthetic tickets in eight families, with 24 planned repeats and 16 misleading matches. | All 48 inbox tickets + 300 regression cases verified (`tests/test_outputs.py`). |

@@ -8,7 +8,7 @@ from score_pairs import summarize
 class Scores(unittest.TestCase):
     def test_unknowns_and_differences(self):
         item = TICKETS[102]
-        memory = rule(TICKETS[101])
+        memory = dict(rule(TICKETS[101]), originRun="source")
 
         def arm(hit):
             row = investigate(item, hit)
@@ -16,6 +16,7 @@ class Scores(unittest.TestCase):
                 row,
                 runId=str(bool(hit)),
                 model="example",
+                provider="mock",
                 preview=content(row["rule"]),
                 elapsedMs=10 if hit else 8,
                 prompt_tokens=5 if hit else 15,
@@ -48,3 +49,63 @@ class Scores(unittest.TestCase):
             summarize(dict(data, mode="sandbox"))
         with self.assertRaises(ValueError):
             summarize(dict(data, trials=data["trials"] * 2))
+
+        pair = data["trials"][0]
+        for change in (
+            {"ticket": 103},
+            {"ticket": 999},
+            {"shared": dict(pair["shared"], elapsedMs=float("inf"))},
+            {"shared": dict(pair["shared"], elapsedMs=-1)},
+            {"shared": dict(pair["shared"], usage=True)},
+            {"shared": dict(pair["shared"], rule=dict(memory, source=107))},
+            {"originRun": "wrong"},
+            {"shared": dict(pair["shared"], output="wrong")},
+            {"fresh": dict(pair["fresh"], usage=-1)},
+            {"shared": dict(pair["shared"], provider="other")},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                summarize(dict(data, trials=[dict(pair, **change)]))
+        miss = dict(pair, shared=dict(arm(None), runId="miss"))
+        self.assertEqual(summarize(dict(data, trials=[miss]))["recallMisses"], 1)
+
+    def test_correction_and_withholding_are_scored_separately(self):
+        def trial(tid, source, topic, human):
+            ticket = TICKETS[tid]
+            prior = dict(
+                rule(dict(TICKETS[source], topic=topic)),
+                human=human,
+                originRun=f"source-{source}",
+            )
+
+            def arm(hit):
+                result = investigate(ticket, hit)
+                return dict(
+                    result,
+                    runId=f"{tid}-{bool(hit)}",
+                    model="test",
+                    provider="mock",
+                    preview=content(result["rule"]),
+                )
+
+            return dict(
+                ticket=tid,
+                at=1,
+                originRun=prior["originRun"],
+                fresh=arm(None),
+                shared=arm(prior),
+            )
+
+        data = dict(
+            mode="live",
+            trials=[
+                trial(107, 103, "Quoted fields", True),
+                trial(103, 101, "Column count", False),
+            ],
+        )
+        metrics = summarize(data)
+        self.assertEqual(metrics["bothWithheld"], 1)
+        self.assertEqual(metrics["identicalNonemptyOutputs"], 1)
+        self.assertEqual(metrics["recallMisses"], 0)
+        data["trials"][0]["shared"]["rule"]["human"] = False
+        with self.assertRaises(ValueError):
+            summarize(data)

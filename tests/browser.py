@@ -78,6 +78,11 @@ with sync_playwright() as p:
         assert len(data["pairs"]) == 2 and data["mode"] == "sandbox"
         assert data["withheld"] == 1 and data["missingSources"] == 0
         assert data["decisionCount"] == 5
+        click("Test sample")
+        page.get_by_text("RF-01 · Use a semicolon delimiter").first.wait_for()
+        click("Ambiguous")
+        click("Test sample")
+        page.get_by_text("Multiple rules passed. Send for review.").wait_for()
         click("Run 96 checks")
         page.get_by_text("168 steps").wait_for()
         assert page.evaluate("document.body.scrollWidth") <= width
@@ -92,6 +97,13 @@ with sync_playwright() as p:
         click("Retire from registry")
         click("Confirm retire")
         page.get_by_text("Review & publish").wait_for()
+        click("Reuse it")
+        page.get_by_text("Compare with fresh diagnosis").wait_for(state="hidden")
+        assert page.get_by_text("Identical verified output").count() == 0
+        click("Performance")
+        with page.expect_download() as archived:
+            click("Export comparisons")
+        assert len(json.loads(archived.value.path().read_text())["trials"]) == 2
         click("Reset workspace")
         click("Confirm reset")
         page.get_by_text("0 / 48 reviewed").wait_for()

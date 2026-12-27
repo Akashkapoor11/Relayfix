@@ -6,3 +6,9 @@
 .env*
 .venv
 .ruff_cache
+
+# Raw session evidence stays private
+comparisons.json
+resolution-pairs.json
+decisions.json
+ticket-*.json

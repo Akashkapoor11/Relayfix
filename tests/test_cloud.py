@@ -247,3 +247,14 @@ class MockCloud(IsolatedAsyncioTestCase):
             mid = await cloud.publish(approved, agent="Atlas", conversation="c1")
         self.assertEqual(mid, "m-results-1")
         self.assertEqual(promoted, [["m-results-1"]])
+
+    def test_unreported_usage_is_never_zero_filled(self):
+        for raw in (
+            None,
+            "unknown",
+            {"total_tokens": True},
+            {"total_tokens": -1},
+            {"total_tokens": 5, "completion_tokens": 1, "prompt_tokens": 1},
+        ):
+            self.assertEqual(cloud.measured_usage(raw), {})
+        self.assertEqual(cloud.measured_usage({"total_tokens": 0}), {"total_tokens": 0})
