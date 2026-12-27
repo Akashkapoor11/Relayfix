@@ -1,6 +1,6 @@
 # RelayFix 2.4
 
-**ContextCon · Challenge 02 — Agentic Support ("Never Solve It Twice")**
+**ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
 [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
 
