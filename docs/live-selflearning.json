@@ -1,0 +1,31 @@
+{
+  "datapack_id": "7b1b440a-c387-4eed-857e-0308998c993e",
+  "log_id": "2c9f67c9-a334-4fb6-9072-22f7178eb3d8",
+  "test_prompt_id": "d0780d6c-3e74-4202-b37f-32336c64e38e",
+  "query": "Quoted fields Addresses containing commas are split across columns.",
+  "before": {
+    "run_no": null,
+    "band": "mid",
+    "best_score": 0.539,
+    "source": "baseline"
+  },
+  "after": {
+    "run_no": 1,
+    "band": "high",
+    "best_score": 0.8189
+  },
+  "outcome": "improved",
+  "hits_above_mid": 4,
+  "hint": "The fix helped.",
+  "portal_snapshot": {
+    "conversations": 13,
+    "memories_extracted": 5,
+    "collective_memory": 2,
+    "shared_knowledge": 3,
+    "context_queries": 38,
+    "context_efficiency_pct_saved": 26,
+    "avg_sent_tokens_per_query": "~1.3K",
+    "baseline_tokens_per_query": "~1.8K",
+    "artifacts": 1
+  }
+}

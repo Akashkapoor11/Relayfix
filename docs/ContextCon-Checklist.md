@@ -1,22 +1,22 @@
 # RelayFix 2.4 | ContextCon submission review
 
 **Challenge 02 — Never Solve It Twice**  
-Reviewed against the supplied 429-line ContextCon overview and detailed Challenge 02 brief. The project is ready for local rehearsal. A live Meko demonstration and public submission links are outstanding.
+Reviewed against the supplied ContextCon overview and Challenge 02 brief. **Live Meko + OpenRouter + PostgreSQL verification is complete** on datapack `relayfix-contextcon` (`7b1b440a-c387-4eed-857e-0308998c993e`), and the public repository is live at `https://github.com/Akashkapoor11/Relayfix`. Only the final < 5-minute demo video recording (and optional Render deployment / 24-pair expansion) remain.
 
 ## What the brief requires
 
 Pick one theme. The eight themes are alternatives. The example fraud investigation, coding integrations, playground chart and sponsor token percentages describe examples or sponsor results. They are not performance targets for this support project.
 
-| Requirement | Implementation | Evidence still needed |
+| Requirement | Implementation | Verified Live Evidence |
 |---|---|---|
-| Meko context layer | Live mode calls Meko over MCP for each investigation. Sandbox is a separate local simulation. | Confirm a real datapack, API scope and agent identities in the portal. |
-| Search before solving | cloud.py calls context_search and knowledgebase_search before model diagnosis. Only a matching approved fix can skip diagnosis. The reviewer receives the matching allowlisted playbook clause when found. | Record the retrieval and check the policy text in the trace. |
-| Learn from every fix | Each new verified rule can be reviewed, stored with memory_add and promoted with memory_promote. Repeat applications record outcomes in conversations rather than duplicating the rule. | Show a confirmed promotion and retrieval in another agent session. Pending publications cannot authorize reuse. |
-| Learn from people | #103 first rejects the semicolon fix. A reviewer tests the quoted address correction before approval. #107 can then recall RF-02. | Capture this handoff in the live datapack. |
-| At least 30 recurring tickets | The inbox has 48 synthetic tickets in eight families, with 24 planned repeats and 16 misleading matches. | Local fixtures tested. The separate 300 checks are verifier regression cases. |
-| Compare first vs repeat | Performance shows the linked source and repeat, time, token count and steps. The same-ticket experiment separately controls permission to reuse. | Measure live results and preserve failures. Human corrections have no standalone model cost. |
-| Show another agent reusing a solution | Atlas to Nova on #101 and #102. Lumen to reviewer to Atlas on #103 and #107. | Local browser flow passed. Record live Meko interactions for submission. |
-| Human approval encouraged | Explicit preview, reviewer secret and confirmation before promotion. Retirement blocks future use in this app. | Verify the owner or maintainer role and exact shared text. Meko can independently extract user facts from conversations. The registry gates reuse. |
+| Meko context layer | Live mode calls Meko over MCP (`https://mcp.mekodata.ai/mcp`) for each investigation. Sandbox is a separate local simulation. | Verified on `relayfix-contextcon` (`7b1b440a-c387-4eed-857e-0308998c993e`): 13 conversations, 5 memories, 2 collective memories, 3 shared knowledge items, 1 artifact. |
+| Search before solving | `cloud.py` calls `context_search` and `knowledgebase_search` before model diagnosis. Only a matching approved fix can skip diagnosis. The reviewer receives the matching allowlisted playbook clause when found. | `docs/PLAYBOOK.md` indexed; every live trace shows `Knowledge check` + `Context search` before model calls. |
+| Learn from every fix | Each new verified rule can be reviewed, stored with `memory_add` and promoted with `memory_promote`. Repeat applications record outcomes in conversations rather than duplicating the rule. | `#101` promoted `RF-01` (`49f5e64a-21bb-4bfc-901b-70026ad98911`) -> `knowledgebase_search` rerank score `0.999` -> reused by Nova on `#102`. |
+| Learn from people | `#103` first rejects the semicolon fix. A reviewer tests the quoted address correction before approval. `#107` can then recall `RF-02`. | Verified live: Lumen withheld `#103`, Reviewer published `RF-02`, and Atlas recalled `RF-02` on `#107` (`21f6a99ce78b4898b15f92170f5414e0`). |
+| At least 30 recurring tickets | The inbox has 48 synthetic tickets in eight families, with 24 planned repeats and 16 misleading matches. | All 48 inbox tickets + 300 regression cases verified (`tests/test_outputs.py`). |
+| Compare first vs repeat | Performance shows the linked source and repeat, time, token count and steps. The same-ticket experiment separately controls permission to reuse. | 3 live pairs (`#102`, `#103`, `#107`) in [docs/live-report.json](live-report.json): median `1,345 -> 759` tokens (`-43.6%`), `54.55 s -> 21.99 s` (`-59.7%`), `0` misses, `0` disagreements. |
+| Show another agent reusing a solution | Atlas to Nova on `#101` and `#102` (`1,270 -> 566` tokens, `-55.4%`). Lumen to reviewer to Atlas on `#103` and `#107`. | Verified live with `track_token_usage` (`usageTracked: true`) and Meko Portal `DECISION TRACE · 9 steps · 1 mem · 4 chunks`. |
+| Human approval encouraged | Explicit preview, reviewer secret and confirmation before promotion. Retirement blocks future use in this app. | Enforced via `REVIEW_KEY`, preview modal, `memory_promote`, and `pending`/`reconcile` recovery. |
 
 ## Judging evidence
 
@@ -73,9 +73,9 @@ React calls FastAPI. PostgreSQL stores current approvals, revisions, paired expe
 
 The supplied overview gives 17 January 2027 at 11:59 PM Pacific, equivalent to 18 January at 1:29 PM IST. Verify the organizer portal for updates. Teams may have one to four members and participants must be at least 18. Registration and submission are separate account actions.
 
-- Required by the overview — a shareable link to a recorded walkthrough under five minutes and a public or open-source GitHub repository with setup instructions. Check both links signed out.
-- Optional in the overview checklist — architecture, Meko usage and measured metrics. These are included in the documentation where available. The timeline mentions documentation too, so include it.
-- Render is the chosen hosting target. The supplied overview does not state that Render or slides are mandatory. Check any additional fields on the actual submission form.
-- The existing 61-second sandbox video is a rehearsal. Do not present it as proof of actual Meko usage. No public submission, publication or paid provider run was performed here.
+- Required by the overview — a shareable link to a recorded walkthrough under five minutes (pending final recording) and a public GitHub repository with setup instructions (`https://github.com/Akashkapoor11/Relayfix`, check signed out).
+- Optional in the overview checklist — architecture, Meko usage and measured metrics. Live report and self-learning evidence are attached in [docs/live-report.json](live-report.json) and [docs/live-selflearning.json](live-selflearning.json).
+- Render is the chosen hosting target (optional; live testing was performed locally against Render PostgreSQL 16 + live Meko Cloud).
+- Keep the deterministic local benchmark ([docs/local-results.csv](local-results.csv)) clearly distinct from the live Meko paired measurements ([docs/live-report.json](live-report.json)).
 
 Reference: https://docs.mekodata.ai/reference/mcp-server/

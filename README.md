@@ -35,7 +35,7 @@ flowchart LR
 
 ## Measured live results (Meko + OpenRouter + PostgreSQL)
 
-Captured on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-vl:free` across 3 paired comparisons (`#102`, `#103`, `#107`), scored via `score_pairs.py` and read-back verified in Meko (`artifact_put` / `artifact_get`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`):
+Captured on live datapack `relayfix-contextcon` with `nvidia/nemotron-3.5-super-vl:free` across 3 paired comparisons (`#102`, `#103`, `#107`), scored via `score_pairs.py` and attached in [docs/live-report.json](docs/live-report.json) and [docs/live-selflearning.json](docs/live-selflearning.json) (read-back verified in Meko via `artifact_put` / `artifact_get`, SHA-256 `395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb`):
 
 | Metric | Fresh Diagnosis (Control) | Shared Memory (Meko Recall) | Measured Difference |
 |---|---:|---:|---|

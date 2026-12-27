@@ -1,0 +1,101 @@
+{
+  "artifact": {
+    "filename": "relayfix-395d614d24b2.json",
+    "content_hash": "395d614d24b25bb90199f8b4e97690546ab5da477473649fed514e4bec7c83fb",
+    "readBackVerified": true,
+    "datapack_id": "7b1b440a-c387-4eed-857e-0308998c993e",
+    "datapack_name": "relayfix-contextcon"
+  },
+  "report": {
+    "method": "Same input, both search Meko, control ignores approved fixes. Completed pairs only. Positive difference means lower use with recall.",
+    "metrics": {
+      "bothWithheld": 1,
+      "completedPairs": 3,
+      "disagreements": 0,
+      "distinctTickets": 3,
+      "estimatedModelUSD": {
+        "pairs": 0
+      },
+      "freshOutcomes": {
+        "Escalated": 1,
+        "Verified": 2
+      },
+      "identicalNonemptyOutputs": 2,
+      "inputUSDPerMillion": null,
+      "milliseconds": {
+        "freshMedian": 54554.14,
+        "medianPairedSaving": 24171.24,
+        "pairs": 3,
+        "sharedMedian": 21986.41
+      },
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "modelCalls": {
+        "freshMedian": 2,
+        "medianPairedSaving": 1,
+        "pairs": 3,
+        "sharedMedian": 1
+      },
+      "outputUSDPerMillion": null,
+      "recallMisses": 0,
+      "sharedOutcomes": {
+        "Escalated": 1,
+        "Reused": 2
+      },
+      "steps": {
+        "freshMedian": 6,
+        "medianPairedSaving": 1,
+        "pairs": 3,
+        "sharedMedian": 5
+      },
+      "tokens": {
+        "freshMedian": 1345,
+        "medianPairedSaving": 586,
+        "pairs": 3,
+        "sharedMedian": 759
+      }
+    },
+    "project": "RelayFix",
+    "theme": "Never Solve It Twice"
+  },
+  "guided_live_runs": {
+    "101": {
+      "agent": "Atlas",
+      "status": "Published",
+      "rule": "RF-01",
+      "conversation": "b3bb15f4836c49ada670c6546d874f57",
+      "tokens": 1270,
+      "elapsedMs": 38265.48
+    },
+    "102": {
+      "agent": "Nova",
+      "status": "Reused",
+      "rule": "RF-01",
+      "source": 101,
+      "conversation": "fb91213d7e854fe7883f4092bbc6cb",
+      "tokens": 566,
+      "elapsedMs": 22031.62
+    },
+    "103_initial": {
+      "agent": "Lumen",
+      "status": "Escalated",
+      "withheldRule": "RF-01",
+      "conversation": "9569de327c4a46caac036f91e419acd2",
+      "tokens": 1564,
+      "elapsedMs": 39600.02
+    },
+    "103_correction": {
+      "agent": "Reviewer",
+      "status": "Published",
+      "rule": "RF-02"
+    },
+    "107": {
+      "agent": "Atlas",
+      "status": "Reused",
+      "rule": "RF-02",
+      "source": 103,
+      "conversation": "21f6a99ce78b4898b15f92170f5414e0",
+      "tokens": 962,
+      "elapsedMs": 24817.91
+    }
+  }
+}
