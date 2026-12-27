@@ -32,6 +32,7 @@ const run = z.looseObject({
   runId: text,
   conversation: text.optional(),
   remoteTrace: text.nullish(),
+  messageId: text.nullish(),
   usage: count.nullish(),
   elapsedMs: z.number().nonnegative().optional(),
   us: z.number().nonnegative().optional(),

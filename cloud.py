@@ -346,6 +346,9 @@ async def run(t, approved, *, control=False):
             + json.dumps(result["trace"], ensure_ascii=False),
         )
         result["remoteTrace"] = ident(saved, "trace_id")
+        message_id = ident(saved, "message_id")
+        if message_id:
+            result["messageId"] = message_id
         if isinstance(saved, dict):
             for flag in ("conversation_search_skipped", "memory_extraction_skipped"):
                 if saved.get(flag):
@@ -357,15 +360,17 @@ async def run(t, approved, *, control=False):
             and result.get("usage") is not None
         ):
             try:
-                await call(
-                    "track_token_usage",
-                    conversation_id=cid,
-                    name="RelayFix investigation",
-                    model=result["model"],
-                    input_tokens=result["prompt_tokens"],
-                    output_tokens=result["completion_tokens"],
-                    total_tokens=result["usage"],
-                )
+                usage_args = {
+                    "conversation_id": cid,
+                    "name": "RelayFix investigation",
+                    "model": result["model"],
+                    "input_tokens": result["prompt_tokens"],
+                    "output_tokens": result["completion_tokens"],
+                    "total_tokens": result["usage"],
+                }
+                if message_id:
+                    usage_args["message_id"] = message_id
+                await call("track_token_usage", **usage_args)
                 result["usageTracked"] = True
             except Exception:
                 result["usageTracked"] = False

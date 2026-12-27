@@ -31,6 +31,10 @@ class MockCloud(IsolatedAsyncioTestCase):
                     return published + [cloud.POLICIES["RF-01"]]
                 if name == "conversation_create":
                     return {"conversation_id": "c"}
+                if name == "conversation_add_message":
+                    return {"status": "accepted", "message_id": "msg-1"}
+                if name == "track_token_usage":
+                    self.assertEqual(kw["message_id"], "msg-1")
                 return {}
 
             yield call
@@ -68,6 +72,7 @@ class MockCloud(IsolatedAsyncioTestCase):
             patch.object(httpx.AsyncClient, "post", model),
         ):
             initial = await cloud.run(TICKETS[101], None)
+            self.assertEqual(initial["messageId"], "msg-1")
             self.assertEqual(initial["retrieval"]["policyCode"], "RF-01")
             self.assertEqual(
                 calls[:3],

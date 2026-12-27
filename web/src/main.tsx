@@ -41,6 +41,11 @@ import { api } from "./api";
 import type { Ticket, Run, State, RecordRow } from "./contracts";
 const tabs = ["Inbox", "Fix library", "Performance", "Activity"];
 const icons = [Inbox, BookOpen, ChartNoAxesCombined, History];
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
 function App() {
   const [s, set] = useState<State>(),
     [tab, go] = useState(0),
@@ -568,7 +573,14 @@ function App() {
                       <p>
                         Conversation {r.conversation}
                         <br />
-                        Meko trace {r.remoteTrace || "unavailable"}
+                        {r.messageId && (
+                          <>
+                            Meko message {r.messageId}
+                            <br />
+                          </>
+                        )}
+                        Meko trace{" "}
+                        {r.remoteTrace || "unavailable (view in Meko Portal)"}
                         <br />
                         Tokens {r.usage ?? "unavailable"} · {r.elapsedMs} ms
                       </p>
@@ -667,6 +679,89 @@ function App() {
                 >
                   <Download /> Export comparisons
                 </button>
+                {(() => {
+                  const tokPairs = trials.filter(
+                    (x) => x.fresh.usage != null && x.shared.usage != null,
+                  );
+                  const msPairs = trials.filter((x) =>
+                    s.live
+                      ? x.fresh.elapsedMs != null && x.shared.elapsedMs != null
+                      : x.fresh.us != null && x.shared.us != null,
+                  );
+                  const freshTok = tokPairs.length
+                    ? median(tokPairs.map((x) => x.fresh.usage!))
+                    : null;
+                  const sharedTok = tokPairs.length
+                    ? median(tokPairs.map((x) => x.shared.usage!))
+                    : null;
+                  const tokDrop =
+                    freshTok && sharedTok != null
+                      ? (((freshTok - sharedTok) / freshTok) * 100).toFixed(1)
+                      : null;
+                  const freshTime = msPairs.length
+                    ? median(
+                        msPairs.map((x) =>
+                          s.live ? x.fresh.elapsedMs! : x.fresh.us!,
+                        ),
+                      )
+                    : null;
+                  const sharedTime = msPairs.length
+                    ? median(
+                        msPairs.map((x) =>
+                          s.live ? x.shared.elapsedMs! : x.shared.us!,
+                        ),
+                      )
+                    : null;
+                  const timeDrop =
+                    freshTime && sharedTime != null
+                      ? (((freshTime - sharedTime) / freshTime) * 100).toFixed(
+                          1,
+                        )
+                      : null;
+                  const misses = trials.filter(
+                    (x) => !x.shared.recalled,
+                  ).length;
+                  const disagreements = trials.filter(
+                    (x) => x.fresh.output !== x.shared.output,
+                  ).length;
+                  return (
+                    <div className="cards">
+                      <div className="rule">
+                        <b>Median tokens ({tokPairs.length} pairs)</b>
+                        <h2>
+                          {tokDrop != null
+                            ? `-${tokDrop}%`
+                            : s.live
+                              ? "Unavailable"
+                              : "Sandbox"}
+                        </h2>
+                        <p>
+                          {freshTok != null && sharedTok != null
+                            ? `${Math.round(freshTok)} → ${Math.round(sharedTok)} tokens`
+                            : "No model token counts in sandbox"}
+                        </p>
+                      </div>
+                      <div className="rule">
+                        <b>Median latency ({msPairs.length} pairs)</b>
+                        <h2>{timeDrop != null ? `-${timeDrop}%` : "—"}</h2>
+                        <p>
+                          {freshTime != null && sharedTime != null
+                            ? s.live
+                              ? `${(freshTime / 1000).toFixed(2)}s → ${(sharedTime / 1000).toFixed(2)}s`
+                              : `${freshTime.toFixed(1)} µs → ${sharedTime.toFixed(1)} µs`
+                            : "Timing unavailable"}
+                        </p>
+                      </div>
+                      <div className="rule">
+                        <b>Recall &amp; agreement ({trials.length} pairs)</b>
+                        <h2>{disagreements === 0 ? "100%" : "Check"}</h2>
+                        <p>
+                          {misses} recall misses · {disagreements} disagreements
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
                 <Comparison trial={trials[0]} live={s.live} />
                 {trials.slice(1).map((x) => (
                   <details className="archive" key={x.fresh.runId}>

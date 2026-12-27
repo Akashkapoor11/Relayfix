@@ -58,6 +58,7 @@ class Run(BaseModel):
     retrieval: dict[str, str | None] | None = None
     matchedMemory: str | None = None
     remoteTrace: str | None = None
+    messageId: str | None = None
     elapsedMs: float | None = None
     us: float | None = None
     usage: int | None = None

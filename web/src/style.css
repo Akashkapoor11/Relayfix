@@ -777,9 +777,10 @@ li p {
 }
 .cards {
   gap: 18px;
+  flex-wrap: wrap;
 }
 .cards .rule {
-  flex: 1;
+  flex: 1 1 200px;
 }
 .cards .track {
   width: 100%;
