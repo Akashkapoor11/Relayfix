@@ -2,7 +2,7 @@
 
 **ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
-[Meko screenshots and paired traces](docs/evidence/README.md) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
+[All 15 screenshots](#evidence-gallery) · [Setup](#start-locally-with-postgresql-16) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
 
 **A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
 
@@ -13,8 +13,6 @@
 3. **Inspect the result** — In Performance, compare a repeat against fresh diagnosis. Inspect the two traces, the sample sizes and the withheld outcomes. Try an unlabelled synthetic CSV and select Ambiguous to see why overlapping rules need review.
 
 The guided inbox uses 48 preclassified fixtures across eight families. Atlas, Nova and Lumen are named support roles with one configured model. ID padding in the unlabelled demo requires an explicit six-digit schema. The separate unlabelled sample check uses deterministic verification on the server, writes no workspace records and sends nothing to the AI providers.
-
-![Live Meko workspace — Atlas reusing Reviewer fix RF-02 on #107](docs/evidence/live-107-atlas-reuse.jpg)
 
 ## ContextCon architecture & Meko integration
 
@@ -56,22 +54,81 @@ The project owner recorded this pilot on live datapack `relayfix-contextcon` wit
 Both arms searched Meko. The experiment isolates permission to reuse a fix. The percentages compare medians, while the median of paired latency differences is a separate measure. These three cases cannot establish general accuracy or dollar savings. The screenshots show the original pilot UI. The historical report stores the full precision needed to reproduce its SHA-256. See [verification notes](docs/AUDIT.md) for provenance and limits.
 
 
-### Live Meko & RelayFix Evidence
+## Evidence gallery
 
-- **Meko Portal Decision Trace (`#101`, `9 steps · 1 mem · 4 chunks · 1 memory promoted to KB`):**  
-  ![Meko Portal Decision Trace](docs/evidence/meko-decision-trace.png)
-- **Meko Collective Learning & Knowledge (`13` conversations, `2` collective memories, `3` shared knowledge):**<br>
-  ![Meko Collective Learning](docs/evidence/meko-collective-learning.png)
-- **Cross-Agent Reuse (`#101 Atlas -> #102 Nova`, `1,270 -> 566` tokens `-55.4%`, `09` preserved):**  
-  ![Live cross-agent reuse on #102](docs/evidence/live-102-nova-reuse.jpg)
-- **Mismatch Detection & Human Correction (`#103 Lumen` withheld `RF-01`, Reviewer promoted `RF-02`):**  
-  ![Live mismatch withholding and reviewer fix on #103](docs/evidence/live-103-lumen-correction.jpg)
-- **Live Paired Comparisons & Meko Artifact (`relayfix-395d614d24b2.json`):**  
-  ![Live performance comparisons](docs/evidence/live-performance-compare.jpg)
-  ![Meko Analytics](docs/evidence/meko-analytics.png)
-  ![Meko Artifact](docs/evidence/meko-artifact.png)
+[Live workflow](#live-workflow) · [Performance](#performance) · [Paired traces](#paired-traces) · [Meko Portal](#meko-portal) · [Desktop and mobile](#desktop-and-mobile) · [Measurement notes](docs/evidence/README.md)
 
-[Inspect all three paired traces](docs/evidence/README.md) · [#101 initial verification](docs/evidence/live-101-atlas.jpg) · [Performance pairs & local 96-check benchmark](docs/evidence/live-performance-pairs.png).
+### Live workflow
+
+**#101 · Atlas learns a fix.** Atlas tests a semicolon delimiter on a copy. The reviewer publishes the verified rule as RF-01.
+
+![Atlas verifying the semicolon delimiter on ticket 101](docs/evidence/live-101-atlas.jpg)
+
+**#102 · Nova reuses it.** Nova retrieves RF-01 from #101. The repaired CSV preserves the leading zero in `09`.
+
+![Nova reusing the approved rule from ticket 101](docs/evidence/live-102-nova-reuse.jpg)
+
+**#103 · A similar complaint needs a different fix.** The semicolon rule fails verification. A reviewer tests and approves RF-02 to preserve commas inside quoted cells.
+
+![Lumen’s failed copy check followed by the reviewer’s correction on ticket 103](docs/evidence/live-103-lumen-correction.jpg)
+
+**#107 · Atlas applies the correction.** The quoted city stays in one field and the quantity remains `05`.
+
+![Atlas reusing the reviewer’s rule from ticket 103 on ticket 107](docs/evidence/live-107-atlas-reuse.jpg)
+
+### Performance
+
+**First resolution vs. repeat.** From #101 to #102, model tokens fell from 1,270 to 566 and workflow steps fell from six to five. Dashes indicate missing measurements for the human correction. The 96 checks below the table are a separate local simulation.
+
+![Linked first and repeat tickets above the local policy benchmark](docs/evidence/live-performance-pairs.png)
+
+**Same-ticket comparison.** Both runs searched Meko using the same input. Only the right-hand run could reuse an approved fix.
+
+![Performance lab showing the paired comparison for ticket 107](docs/evidence/live-performance-compare.jpg)
+
+### Paired traces
+
+**#102 · Matching output.** Recall removed one model call and reduced model tokens from 1,345 to 759.
+
+![Fresh and recall traces for ticket 102 with identical verified output](docs/evidence/compare-102.jpg)
+
+**#103 · Both runs escalated.** The recall trace shows why the copy check rejected RF-01. It found one field where three were required.
+
+![Both ticket 103 traces showing why each run withheld the fix](docs/evidence/compare-103.jpg)
+
+**#107 · Matching output after human review.** The recall trace links RF-02 back to #103.
+
+![Ticket 107 traces showing the same verified CSV with and without reuse](docs/evidence/compare-107.jpg)
+
+### Meko Portal
+
+**Decision trace.** Meko recorded nine trace steps for #101 and one memory promotion. RelayFix counts its application steps separately.
+
+![Meko conversation and decision trace for Atlas on ticket 101](docs/evidence/meko-decision-trace.png)
+
+**Collective learning.** The overview shows 13 conversations, two collective memories and three shared knowledge items.
+
+![Meko collective learning overview](docs/evidence/meko-collective-learning.png)
+
+**Review status.** Two memories were promoted and five were pending review.
+
+![Meko analytics showing the memory breakdown and indexed knowledge](docs/evidence/meko-analytics.png)
+
+**Report artifact.** The filename contains the first 12 characters of the digest in the [pilot report](docs/live-report.json).
+
+![Meko listing for relayfix-395d614d24b2.json](docs/evidence/meko-artifact.png)
+
+### Desktop and mobile
+
+These [browser test](tests/browser.py) captures show separate local sandbox sessions. Both show the handoff from Atlas to Nova on #102. The sandbox uses local rules without calling Meko.
+
+**Desktop · 1440 px**
+
+![Desktop workspace with ticket 102, verified output and the memory handoff side by side](docs/evidence/sandbox-1440.jpg)
+
+**Mobile · 390 px**
+
+![Mobile workspace with the shared rule and decision trace below ticket 102](docs/evidence/sandbox-390.jpg)
 
 ## Start locally with PostgreSQL 16
 
@@ -176,8 +233,4 @@ Before submission, capture live first and repeat results with the same model. Us
 
 The three projected layers correspond to Atlas (upper, violet), Nova (middle, cyan) and Lumen (lower, pink). Select a guided ticket to change the active layer. The scene responds to pointer movement. Pause it with the control in the lower right or use your device's reduced motion preference. It uses Canvas and local fonts with no WebGL or third-party runtime calls.
 
-The compact mobile view puts the ticket first. Use Browse tickets to expand search and filtering. The interface includes CSV download, an evidence timeline and measured local stage counts. Active highlights identify the assigned agent and do not imply an external AI connection.
-
-**Local sandbox · Atlas hands off to Nova.** On #102, the Memory handoff card links Nova’s repair to the rule Atlas published on #101. [See the mobile view and browser test](docs/evidence/README.md#desktop-and-mobile).
-
-![Desktop sandbox showing source ticket 101, verified output and Nova’s decision trace](docs/evidence/sandbox-1440.jpg)
+The compact mobile view puts the ticket first. Use Browse tickets to expand search and filtering. The interface includes CSV download, an evidence timeline and measured local stage counts. Active highlights identify the assigned agent and do not imply an external AI connection. [View desktop and mobile screenshots](#desktop-and-mobile).
