@@ -21,7 +21,7 @@ A support agent can reuse a teammate’s repair without diagnosing the same CSV 
 
 The three-pair pilot below includes the escalation and compares medians. Server time excludes reviewer work. The pilot did not measure customer wait time, staff hours, paid costs or reopen rates.
 
-[Per-ticket measurements transcribed from screenshots](docs/pilot-pairs.csv) · [Check the arithmetic and 16 unlabelled samples](tests/test_impact.py) · [Field evaluation plan](docs/EXPERIMENT.md#field-evaluation)
+[Per-ticket measurements transcribed from screenshots](docs/pilot-pairs.csv) · [Verify the arithmetic and 19 unlabelled CSV cases](tests/test_impact.py) · [Field evaluation plan](docs/EXPERIMENT.md#field-evaluation)
 
 ### Three minutes with RelayFix
 
@@ -166,7 +166,7 @@ $env:DATABASE_URL = "postgresql://user:password@localhost:5432/relayfix"
 .\Start-Windows.bat
 ```
 
-This path requires the Windows Python 3.12 launcher. A GitHub source download requires Node.js 24 and npm for the first build. A packaged build with web/dist can start without Node. After changing frontend source, run `Start-Windows.bat --rebuild` with Node installed. For Linux or macOS use the following environment setting before the source build.
+This path requires the Windows Python 3.12 launcher. A GitHub source download requires Node.js 24 and npm for the first build. A packaged build with web/dist can start without Node. With npm available, the Windows launcher rebuilds when frontend inputs are newer than the built page. Use `Start-Windows.bat --rebuild` with Node installed to force a clean build after a deletion or a checkout with preserved timestamps. For Linux or macOS use the following environment setting before the source build.
 
 ```sh
 export DATABASE_URL='postgresql://user:password@localhost:5432/relayfix'

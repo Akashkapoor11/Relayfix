@@ -60,6 +60,8 @@ class Scores(unittest.TestCase):
         for change in (
             {"ticket": 103},
             {"ticket": 999},
+            {"at": 0},
+            {"shared": dict(pair["shared"], trace=[("Escalated", "No fix")])},
             {
                 "shared": dict(
                     pair["shared"], usage=0, prompt_tokens=500, completion_tokens=None
@@ -120,6 +122,12 @@ class Scores(unittest.TestCase):
         self.assertEqual(metrics["bothWithheld"], 1)
         self.assertEqual(metrics["identicalNonemptyOutputs"], 1)
         self.assertEqual(metrics["recallMisses"], 0)
+        fresh = data["trials"][0]["fresh"]
+        original = fresh["runId"]
+        fresh["runId"] = data["trials"][1]["originRun"]
+        with self.assertRaisesRegex(ValueError, "published approvals"):
+            summarize(data)
+        fresh["runId"] = original
         data["trials"][0]["shared"]["rule"]["human"] = False
         with self.assertRaises(ValueError):
             summarize(data)

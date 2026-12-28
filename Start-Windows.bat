@@ -13,7 +13,11 @@ if errorlevel 1 goto failed
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto failed
 if /i "%~1"=="--rebuild" goto build
-if exist "web\dist\index.html" goto serve
+if not exist "web\dist\index.html" goto build
+where npm.cmd >nul 2>&1
+if errorlevel 1 goto serve
+".venv\Scripts\python.exe" -c "from pathlib import Path as P; w=P('web'); built=(w/'dist/index.html').stat().st_mtime_ns; inputs=[*w.glob('src/**/*'),*w.glob('public/**/*'),*w.glob('package*.json'),w/'index.html',w/'vite.config.js',w/'tsconfig.json']; raise SystemExit(any(p.exists() and p.stat().st_mtime_ns > built for p in inputs))"
+if not errorlevel 1 goto serve
 :build
 (
   pushd web

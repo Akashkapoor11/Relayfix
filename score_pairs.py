@@ -15,6 +15,7 @@ def validate_pair(t):
     ticket = TICKETS.get(t.ticket)
     if (
         not ticket
+        or t.at <= 0
         or not t.originRun.strip()
         or t.originRun in (t.fresh.runId, t.shared.runId)
     ):
@@ -25,6 +26,8 @@ def validate_pair(t):
             not label.strip() or not detail.strip() for label, detail in arm.trace
         ):
             raise ValueError("Missing decision trace")
+        if arm.trace[-1][0] != arm.status:
+            raise ValueError("Trace outcome does not match the decision")
         if arm.modelCalls != (1 if arm.recalled else 2):
             raise ValueError("Unexpected live model call count")
         if arm.usage is not None and any(
@@ -105,6 +108,8 @@ def summarize(data, input_rate=None, output_rate=None):
     ):
         raise ValueError("Use unique runs with one model and a fresh control.")
 
+    if {r.runId for r in arms} & {t.originRun for t in trials}:
+        raise ValueError("Comparison runs cannot serve as published approvals")
     sources = {}
     for trial in trials:
         validate_pair(trial)

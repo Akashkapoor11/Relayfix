@@ -270,6 +270,12 @@ def classify_sample(raw, *, six_digit_ids=False):
             matches.append(
                 dict(code=candidate["code"], fix=candidate["fix"], output=output)
             )
+    # Preserve overlaps for review. A single repair must satisfy the whole
+    # requested schema, even when the operation itself only fixes a delimiter.
+    if six_digit_ids and len(matches) == 1:
+        _, row = csv.reader(io.StringIO(matches[0]["output"]), strict=True)
+        if len(row[0]) != 6:
+            matches.clear()
     return dict(
         checked=len(RULES),
         matches=len(matches),

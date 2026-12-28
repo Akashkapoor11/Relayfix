@@ -85,6 +85,12 @@ with sync_playwright() as p:
         assert data["decisionCount"] == 5
         click("Test sample")
         page.get_by_text("RF-01 · Use a semicolon delimiter").first.wait_for()
+        schema = page.get_by_role("checkbox", name="This import requires six-digit IDs")
+        schema.check()
+        page.get_by_label("Synthetic CSV").fill("id;city;qty\n42;Agra;03")
+        assert schema.is_checked()
+        click("Test sample")
+        page.get_by_text("No compatible rule. Send for review.").wait_for()
         click("Ambiguous")
         click("Test sample")
         page.get_by_text("Multiple rules passed. Send for review.").wait_for()

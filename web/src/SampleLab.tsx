@@ -75,10 +75,7 @@ export function SampleLab() {
         rows={3}
         aria-label="Synthetic CSV"
         value={raw}
-        onChange={(e) => {
-          setWidth(false);
-          change(e.target.value);
-        }}
+        onChange={(e) => change(e.target.value)}
       />
       <label className="schema">
         <input

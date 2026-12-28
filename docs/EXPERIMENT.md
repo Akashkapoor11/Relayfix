@@ -63,7 +63,7 @@ Check the traces and budget. To finish the valid phase after one successful pair
 
 ## Field evaluation
 
-**What can be checked today.** Run `python -m unittest discover -s tests -p test_impact.py -v` from the repository root. The [pilot CSV](pilot-pairs.csv) is a manual transcription of the three [paired screenshots](evidence/README.md#same-ticket-comparisons). The test checks the medians against the historical report and sums the two matching repairs separately. The CSV cannot authenticate provider activity. The same test file checks eight exact repairs and eight withholding cases using unlabelled synthetic CSV inputs. These are local regression tests with known expectations.
+**What can be checked today.** Run `python -m unittest discover -s tests -p test_impact.py -v` from the repository root. The [pilot CSV](pilot-pairs.csv) is a manual transcription of the three [paired screenshots](evidence/README.md#same-ticket-comparisons). The test checks the medians against the historical report and sums the two matching repairs separately. The CSV cannot authenticate provider activity. The same test file checks eight exact repairs, eight withholding cases and three additional ID-width cases using unlabelled synthetic CSV inputs. These are local regression tests with known expectations.
 
 **Proposed study with support staff.** No field results have been collected. Start with synthetic samples and consenting support agents. Use fresh workspaces and a fixed set of previously approved fixes. Assign each participant different cases in both modes, balancing issue family, difficulty and order across participants. Never show one participant the same case twice. Keep the model, review policy and time limit fixed.
 

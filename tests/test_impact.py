@@ -91,6 +91,16 @@ class UnlabelledImports(TestCase):
                 self.assertEqual(result["candidate"]["code"], code)
                 self.assertEqual(result["candidate"]["output"], expected)
 
+    def test_width_is_required_after_other_repairs(self):
+        for raw in ("id;city;qty\n12;Rome;02", 'id,city,qty\n1234567,"Rome, IT",04'):
+            with self.subTest(raw=raw):
+                self.assertIsNotNone(classify_sample(raw)["candidate"])
+                strict = classify_sample(raw, six_digit_ids=True)
+                self.assertEqual(strict["matches"], 0)
+                self.assertIsNone(strict["candidate"])
+        valid = classify_sample("id;city;qty\n000012;Rome;02", six_digit_ids=True)
+        self.assertEqual(valid["candidate"]["output"], "id,city,qty\n000012,Rome,02")
+
     def test_withhold_uncertain_inputs(self):
         for raw, pad, matches in [
             ("id,date\n15,29/02/2025", False, 0),

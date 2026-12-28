@@ -17,7 +17,7 @@ Test retirement followed by a new publication timeout and an old-only result. Ch
 
 ## Version 2.5 local checks
 
-The prior release suite contained 45 Python tests and 9 frontend tests. Three additional offline tests check the pilot arithmetic and 16 synthetic unlabelled samples. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
+The prior release suite contained 45 Python tests and 9 frontend tests. Four additional offline tests check the pilot arithmetic and 19 unlabelled sample cases, including three checks of identifier width after other repairs. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
 
 ## Changes in 2.4
 
