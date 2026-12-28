@@ -17,7 +17,7 @@ Test retirement followed by a new publication timeout and an old-only result. Ch
 
 ## Version 2.5 local checks
 
-The release suite contains 42 Python tests and 9 frontend tests. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
+The release suite contains 45 Python tests and 9 frontend tests. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
 
 ## Changes in 2.4
 

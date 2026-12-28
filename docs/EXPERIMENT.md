@@ -49,3 +49,14 @@ Run python evaluate.py from the project root. It regenerates docs/replay-results
 Changes use 100 × (shared median − fresh median) / fresh median and only complete measurement pairs. A negative number means a reduction. A zero baseline has no defined percentage. Matching nonempty outputs, joint withholding and different outcomes are separate. Verified reuse also requires an actual recall. Keep a separate log of dropped or interrupted requests. Export failures before resetting the sandbox.
 
 For the historical pilot, the report object inside live-report.json reproduces the recorded digest when serialized by the same sorted, indented JSON encoder without a trailing newline. The wrapper includes metadata and is not the hashed payload. Run `python -m unittest discover -s tests -p test_report.py` to check the fixture offline.
+
+## Optional local comparison runner
+
+Use only with your own RelayFix process at http://127.0.0.1:8000 and a dedicated live benchmark datapack. Review and publish the eight sources in the UI first. Keep the same model configuration. Set REVIEW_KEY privately in the runner shell. The first command only reads workspace state. The second explicitly authorizes one comparison and can incur up to four model calls.
+
+```sh
+python benchmark_live.py
+python benchmark_live.py --run-pairs 1
+```
+
+Check the traces and budget. To finish the valid phase after one successful pair use `--run-pairs 23`. Export comparisons in Performance, then use `--run-pairs 16` for the traps. Export again. The runner resumes from stored completed comparisons. It never publishes approvals, uploads reports or retries failed requests. It stops on retained failures or unexpected history. After a timeout, inspect the UI and provider activity before running again. If the automatic runner stops, use the manual procedure and retain any failed attempts. The output is an aggregate. Keep the raw exports private.
