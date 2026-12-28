@@ -2,7 +2,7 @@
 
 **ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
-[Support impact](#support-impact) · [All 15 screenshots](#evidence-gallery) · [Setup](#start-locally-with-postgresql-16) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
+[Support impact](#support-impact) · [All 15 screenshots](#evidence-gallery) · [Setup](#start-locally-with-postgresql-16) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) 
 
 **A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
 
