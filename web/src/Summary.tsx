@@ -3,6 +3,9 @@ export function Summary({ trials, live }: { trials: Trial[]; live: boolean }) {
   const tokens = paired(trials, "usage"),
     time = paired(trials, live ? "elapsedMs" : "us");
   const counts = outcomes(trials);
+  const topics = Array.from(
+    new Set(trials.map((t) => t.fresh.rule.topic)),
+  ).sort();
   const format = (n: number) =>
     live ? (n / 1000).toFixed(2) + " s" : n.toFixed(1) + " µs";
   return (
@@ -65,6 +68,41 @@ export function Summary({ trials, live }: { trials: Trial[]; live: boolean }) {
           </div>
         </div>
       )}
+      <details className="archive">
+        <summary>
+          Results by issue family · {topics.length} of 8 covered
+        </summary>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Family</th>
+                <th>Pairs</th>
+                <th>Reused</th>
+                <th>Missed</th>
+                <th>Both withheld</th>
+                <th>Different</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topics.map((topic) => {
+                const rows = trials.filter((t) => t.fresh.rule.topic === topic),
+                  o = outcomes(rows);
+                return (
+                  <tr key={topic}>
+                    <td>{topic}</td>
+                    <td>{rows.length}</td>
+                    <td>{o.reused}</td>
+                    <td>{rows.length - o.hits}</td>
+                    <td>{o.withheld}</td>
+                    <td>{o.differences}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
       <p className="quality">
         {counts.same} matching outputs · {counts.withheld} both withheld ·{" "}
         {counts.differences} different outcomes

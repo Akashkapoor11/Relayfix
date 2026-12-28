@@ -18,6 +18,9 @@ with sync_playwright() as p:
         def click(label, page=page):
             page.get_by_role("button", name=label).first.click()
 
+        page.locator(".totals").wait_for()
+        assert page.locator(".totals > span").count() == 3
+        assert all(x.is_visible() for x in page.locator(".totals > span").all())
         click("Pause motion")
         click("Resume motion")
         if width <= 760:
@@ -55,6 +58,7 @@ with sync_playwright() as p:
         click("Test on #107")
         click("Investigate")
         page.get_by_text("Recalled RF-02 from #103").wait_for()
+        page.get_by_text("Reviewer #103 → Atlas #107").wait_for()
         click("Activity")
         page.locator("summary").filter(has_text="#103 · Escalated").click()
         assert (
@@ -66,6 +70,7 @@ with sync_playwright() as p:
             click("Export decisions")
         assert "Escalated" in report.value.path().read_text()
         click("Performance")
+        page.get_by_text("Results by issue family", exact=False).wait_for()
         with page.expect_download() as export:
             click("Export comparisons")
         import json
@@ -96,7 +101,8 @@ with sync_playwright() as p:
         click("RF-01")
         click("Retire from registry")
         click("Confirm retire")
-        page.get_by_text("Review & publish").wait_for()
+        page.get_by_text("Retired. Run a new investigation", exact=False).wait_for()
+        assert page.get_by_role("button", name="Review & publish").count() == 0
         click("Reuse it")
         page.get_by_text("Compare with fresh diagnosis").wait_for(state="hidden")
         assert page.get_by_text("Identical verified output").count() == 0
@@ -109,3 +115,35 @@ with sync_playwright() as p:
         page.get_by_text("0 / 48 reviewed").wait_for()
         print("Passed", width, flush=True)
         page.close()
+
+    # Local fixture only. Do not call an external provider or send a reviewer key.
+    page = b.new_page()
+
+    def live_fixture(route):
+        response = route.fetch()
+        state = response.json()
+        route.fulfill(
+            response=response, json=dict(state, live=True, liveAvailable=True)
+        )
+
+    page.route("**/api/state", live_fixture)
+    page.goto("http://127.0.0.1:8000/")
+    access = page.get_by_role("button", name="Reviewer access")
+    field = page.get_by_label("Reviewer key", exact=True)
+    access.click()
+    field.fill("fixture")
+    page.get_by_role("button", name="Done").click()
+    field.wait_for(state="hidden", timeout=4000)
+    for cancel in ("Escape", "Cancel"):
+        access.click()
+        assert field.input_value() == "fixture"
+        field.fill("discard")
+        if cancel == "Escape":
+            page.keyboard.press("Escape")
+        else:
+            page.get_by_role("button", name="Cancel").click()
+        field.wait_for(state="hidden", timeout=4000)
+    access.click()
+    assert field.input_value() == "fixture"
+    page.close()
+    b.close()

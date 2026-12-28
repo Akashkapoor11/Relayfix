@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from cloud import POLICIES, client, ensure_conversation, ident
+from cloud import POLICIES, client, ensure_conversation, ident, search_records
 from score_pairs import summarize
 
 
@@ -61,7 +61,7 @@ async def execute(call, action, value, conversation_id=None):
             "playbookClausesFound": [
                 k
                 for k, v in POLICIES.items()
-                if v in json.dumps(hits, ensure_ascii=False)
+                if any(v in text for text, _ in search_records(hits))
             ]
         }
     if action == "learning":

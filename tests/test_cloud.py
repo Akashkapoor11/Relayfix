@@ -258,3 +258,63 @@ class MockCloud(IsolatedAsyncioTestCase):
         ):
             self.assertEqual(cloud.measured_usage(raw), {})
         self.assertEqual(cloud.measured_usage({"total_tokens": 0}), {"total_tokens": 0})
+
+    def test_search_records_require_content(self):
+        r = dict(rule(TICKETS[101]), remoteId="first", approvalId="current")
+        text = content(r)
+        for response in (
+            {"results": [], "metadata": text},
+            {"query": text},
+            {"results": [{"metadata": {"text": text}}]},
+            {"results": [{"text": text, "memory_id": "other"}]},
+            {"error": "denied", "results": [text]},
+        ):
+            self.assertIsNone(
+                cloud.retrieval(response, response, r, r["code"], False)[0]
+            )
+        hits = {"results": [{"content": text, "memory_id": "first"}]}
+        self.assertEqual(cloud.retrieval({}, hits, r, r["code"], False)[0], r)
+        self.assertEqual(
+            cloud.measured_usage({"prompt_tokens": 500, "total_tokens": 0}), {}
+        )
+
+    async def test_proposal_and_test_are_distinct(self):
+        from unittest.mock import AsyncMock
+
+        @asynccontextmanager
+        async def fixture():
+            yield AsyncMock(return_value={"conversation_id": "c"})
+
+        def response(value):
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", "https://example.invalid"),
+                json={"choices": [{"message": {"content": value}}]},
+            )
+
+        for op, expected in ((-1, None), (1, "Respect double-quoted cells")):
+            with (
+                patch.dict(
+                    "os.environ",
+                    {
+                        "OPENAI_MODEL": "mock",
+                        "OPENAI_API_KEY": "mock",
+                        "AMP_DATABASE_URL": "",
+                    },
+                ),
+                patch.object(cloud, "client", fixture),
+                patch.object(
+                    httpx.AsyncClient,
+                    "post",
+                    side_effect=[
+                        response('{"op":%d}' % op),
+                        response('{"test":true,"reason":"test"}'),
+                    ],
+                ),
+                patch.object(cloud, "investigate") as verify,
+            ):
+                result = await cloud.run(TICKETS[101], None)
+                self.assertEqual(result["proposedFix"], expected)
+                self.assertIsNone(result["testedFix"])
+                self.assertEqual(result["status"], "Escalated")
+                verify.assert_not_called()

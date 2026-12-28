@@ -25,11 +25,77 @@ POLICIES = {
 }
 
 
+def search_records(value, *, record=False):
+    """Read only returned records. Never search request echoes or arbitrary metadata."""
+    if isinstance(value, list):
+        for item in value:
+            yield from search_records(item, record=True)
+    elif isinstance(value, str) and record:
+        yield value, None
+    elif isinstance(value, dict):
+        if (
+            value.get("error")
+            or value.get("isError")
+            or value.get("status") in ("failed", "error")
+        ):
+            return
+        groups = (
+            "results",
+            "hits",
+            "matches",
+            "chunks",
+            "documents",
+            "memories",
+            "knowledge_base",
+            "knowledgebase",
+            "knowledge",
+            "data",
+            "result",
+            "items",
+            "records",
+        )
+        present = [key for key in groups if key in value]
+        if isinstance(value.get("memory"), (dict, list)):
+            present.append("memory")
+        if present:
+            for key in present:
+                child = value[key]
+                if isinstance(child, (dict, list)):
+                    yield from search_records(child, record=True)
+        elif record:
+            for key in (
+                "content",
+                "text",
+                "chunk_text",
+                "chunk",
+                "memory",
+                "page_content",
+                "snippet",
+                "document",
+            ):
+                field = value.get(key)
+                if isinstance(field, str):
+                    yield field, value.get("memory_id")
+
+
+def matches_approval(records, approved):
+    marker = content(approved)
+    return any(
+        marker in text
+        and (
+            mid is None
+            or not approved.get("remoteId")
+            or str(mid) == approved["remoteId"]
+        )
+        for text, mid in records
+    )
+
+
 def retrieval(recall, kb, approved, code, control):
-    direct = json.dumps(kb, ensure_ascii=False)
-    unified = json.dumps(recall, ensure_ascii=False)
+    direct = list(search_records(kb))
+    unified = list(search_records(recall))
     policy = POLICIES.get(code)
-    if not policy or policy not in direct + unified:
+    if not policy or not any(policy in text for text, _ in direct + unified):
         policy = None
     source = (
         "Control · approved memory ignored"
@@ -42,7 +108,7 @@ def retrieval(recall, kb, approved, code, control):
             ("knowledgebase_search", direct),
             ("context_search", unified),
         ]:
-            if content(approved) in data:
+            if matches_approval(data, approved):
                 hit = approved
                 source = name
                 break
@@ -154,7 +220,7 @@ async def indexed(call, r, conversation=None, agent=None):
     if agent:
         args["agent_id"] = agent
     hits = await call("knowledgebase_search", **args)
-    return content(r) in json.dumps(hits, ensure_ascii=False)
+    return matches_approval(search_records(hits), r)
 
 
 async def check_publication(r, *, conversation=None):
@@ -194,6 +260,10 @@ def measured_usage(raw):
         len(counts) == 3
         and counts["total_tokens"]
         != counts["prompt_tokens"] + counts["completion_tokens"]
+    ):
+        return {}
+    if "total_tokens" in counts and any(
+        n > counts["total_tokens"] for n in counts.values()
     ):
         return {}
     return counts
@@ -280,7 +350,24 @@ async def run(t, approved, *, control=False):
                 ],
             )
         verdict = Verdict.model_validate(verdict)
-        result = investigate(t, hit, sum(usage) if None not in usage else None)
+        total = sum(usage) if None not in usage else None
+        proposed_fix = (
+            hit["fix"] if hit else (RULES[proposal][1] if proposal >= 0 else None)
+        )
+        allowed = permitted and compatible and verdict.test
+        if allowed:
+            result = investigate(t, hit, total)
+        else:
+            result = dict(
+                rule=hit or base,
+                recalled=bool(hit),
+                usage=total,
+                output=None,
+                status="Escalated",
+                note="Compatibility or model review withheld the recommendation.",
+            )
+        result["proposedFix"] = proposed_fix
+        result["testedFix"] = proposed_fix if allowed else None
         result.pop("us", None)
         result["retrieval"] = details
         result["modelCalls"] = len(usage)
@@ -294,12 +381,6 @@ async def run(t, approved, *, control=False):
         if hit:
             result["matchedMemory"] = hit.get("remoteId")
         result["conversation"] = cid
-        if not permitted or not compatible or not verdict.test:
-            result.update(
-                status="Escalated",
-                output=None,
-                note="Compatibility or model review withheld the recommendation.",
-            )
         result["trace"] = [
             [
                 "Context search",
@@ -324,11 +405,7 @@ async def run(t, approved, *, control=False):
                 ]
             ),
             ["Model review", verdict.reason[:180]],
-            *(
-                [["Test on copy", result["rule"]["fix"]]]
-                if permitted and compatible and verdict.test
-                else []
-            ),
+            *([["Test on copy", result["rule"]["fix"]]] if allowed else []),
             [result["status"], result["note"]],
         ]
         if os.getenv("AMP_DATABASE_URL"):

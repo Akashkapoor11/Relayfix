@@ -112,7 +112,15 @@ class TestFlow(unittest.TestCase):
             ok = check({"raw": "id;city;qty\n9067;Agra;03"})
             self.assertEqual(ok["candidate"]["output"], "id,city,qty\n9067,Agra,03")
             self.assertEqual(ok["checked"], 8)
-            ambiguous = check({"raw": 'id,city,qty\n42,"Agra, IN",08'})
+            clean = "id,city,qty\n101,Pune,09"
+            self.assertIsNone(check({"raw": clean})["candidate"])
+            self.assertIn(
+                "000101",
+                check({"raw": clean, "sixDigitIds": True})["candidate"]["output"],
+            )
+            ambiguous = check(
+                {"raw": 'id,city,qty\n42,"Agra, IN",08', "sixDigitIds": True}
+            )
             self.assertGreater(ambiguous["matches"], 1)
             self.assertIsNone(ambiguous["candidate"])
             self.assertIsNone(check({"raw": "broken"})["candidate"])
@@ -120,6 +128,22 @@ class TestFlow(unittest.TestCase):
             check({"raw": "x", "topic": "Column count"}, 422)
             remote.assert_not_called()
         self.assertEqual(self.state(), before)
+
+    def test_full_benchmark_fits_one_export(self):
+        for source in range(101, 149, 6):
+            self.post("run", source)
+            self.post("publish", source)
+            for offset in (1, 3, 4, 2, 5):
+                self.post("compare", source + offset)
+        records = self.state()["trials"]
+        self.assertEqual(len(records), 40)
+        self.assertEqual(len({t["ticket"] for t in records}), 40)
+        self.assertEqual(len({t["originRun"] for t in records}), 8)
+        self.assertEqual(sum(t["shared"]["status"] == "Reused" for t in records), 24)
+        self.assertEqual(sum(t["shared"]["status"] == "Escalated" for t in records), 16)
+        self.assertTrue(
+            all(t["shared"]["output"] == t["fresh"]["output"] for t in records)
+        )
 
     def test_story(self):
         self.post("run", 101)
@@ -308,3 +332,70 @@ class ComparisonFailure(unittest.IsolatedAsyncioTestCase):
             )
         self.assertTrue(stopped.is_set())
         self.assertEqual(main.root_error(failure.exception), "RuntimeError")
+
+
+class PublicationTests(unittest.TestCase):
+    def test_retired_live_approval_requires_new_run(self):
+        from contextlib import asynccontextmanager
+
+        import cloud
+        from engine import content
+
+        with (
+            isolated_database() as url,
+            patch.dict(
+                os.environ,
+                {
+                    "DATABASE_URL": url,
+                    "RELAY_MODE": "live",
+                    "REVIEW_KEY": "test",
+                    "MEKO_DATAPACK_ID": "test",
+                    "AMP_DATABASE_URL": "",
+                    "MEKO_API_KEY": "mock",
+                    "OPENAI_API_KEY": "mock",
+                    "OPENAI_MODEL": "mock",
+                },
+            ),
+            patch.object(main, "LIVE", True),
+            TestClient(main.app) as c,
+            patch("cloud.run", side_effect=lambda *_: investigate(TICKETS[101], None)),
+            patch("cloud.publish", side_effect=["first", TimeoutError()]) as publish,
+        ):
+            c.headers.update({"X-Relay": "1", "X-Review-Key": "test"})
+
+            def post(action, status=200):
+                rev = c.get("/api/state").json()["rev"]
+                self.assertEqual(
+                    c.post(f"/api/{action}/101?rev={rev}").status_code, status
+                )
+                return c.get("/api/state").json()
+
+            post("run")
+            old = post("publish")["bank"]["Column count"]
+            post("retire")
+            post("publish", 409)
+            current = post("run")["runs"]["101"]
+            self.assertNotEqual(current["rule"]["approvalId"], old["approvalId"])
+            self.assertNotEqual(current["runId"], old["originRun"])
+            post("publish", 502)
+            hits = [content(old)]
+
+            @asynccontextmanager
+            async def client():
+                async def call(name, **kwargs):
+                    return (
+                        {"conversation_id": "c"}
+                        if name == "conversation_create"
+                        else {"results": hits}
+                    )
+
+                yield call
+
+            with patch.object(cloud, "client", client):
+                self.assertFalse(post("reconcile", 409)["bank"])
+                hits.append(content(current["rule"]))
+                self.assertEqual(
+                    post("reconcile")["bank"]["Column count"]["originRun"],
+                    current["runId"],
+                )
+            self.assertEqual(publish.await_count, 2)

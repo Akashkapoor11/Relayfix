@@ -2,6 +2,10 @@
 
 **Submission status** — The earlier pilot is documented below. The supplied event checklist requires a publicly accessible repository with setup instructions and a walkthrough shorter than five minutes. A public Render deployment is optional. Verify the latest commit in CI and the video URL signed out.
 
+## Follow-up regression checks
+
+Test retirement followed by a new publication timeout and an old-only result. Check that metadata-only search responses cannot count as recall. Require nonempty steps, consistent counters and a typed failure list when scoring. Browser tests cover compact totals, the reviewer key draft, and source-to-recipient handoffs. Provider responses in these tests are simulated. The pilot measurements below remain historical. See the submission guide in ContextCon-Checklist.md for the deck and demo link.
+
 ## What changed
 
 - Reviewer corrections, publication and recovery check configured AMP compatibility. A corrected decision references its parent without inheriting the original message ID.
@@ -13,7 +17,7 @@
 
 ## Version 2.5 local checks
 
-The release suite contains 38 Python tests and 9 frontend tests. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
+The release suite contains 42 Python tests and 9 frontend tests. Browser coverage includes the guided handoff, correction, retirement, export history and unlabelled samples at 320, 390, 768, 1024 and 1440 pixels. The service smoke test runs against a disposable PostgreSQL database. Cloud tests use mock responses. A passing local test is separate from hosted deployment verification.
 
 ## Changes in 2.4
 

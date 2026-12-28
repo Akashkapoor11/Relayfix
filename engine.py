@@ -259,14 +259,14 @@ def bench():
     return records
 
 
-def classify_sample(raw):
+def classify_sample(raw, *, six_digit_ids=False):
     """Test all operations on copies without receiving a topic or ticket ID."""
     matches = []
     for topic, *_ in RULES:
         sample = {"id": 0, "topic": topic, "version": "v2", "raw": raw}
         candidate = rule(sample)
         output, _ = verify(sample, candidate)
-        if output is not None:
+        if output is not None and (candidate["op"] != 7 or six_digit_ids):
             matches.append(
                 dict(code=candidate["code"], fix=candidate["fix"], output=output)
             )

@@ -1,7 +1,7 @@
 import { SampleLab } from "./SampleLab";
 import { Summary } from "./Summary";
 import { currentTrial } from "./metrics";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Layers,
@@ -45,6 +45,7 @@ import type { Ticket, Run, State, RecordRow } from "./contracts";
 const tabs = ["Inbox", "Fix library", "Performance", "Activity"];
 const icons = [Inbox, BookOpen, ChartNoAxesCombined, History];
 function App() {
+  const reviewInput = useRef<HTMLInputElement>(null);
   const [s, set] = useState<State>(),
     [tab, go] = useState(0),
     [id, pick] = useState(101),
@@ -196,7 +197,9 @@ function App() {
           </span>
           <button
             aria-label={s.live ? "Reviewer access" : "Reset workspace"}
-            onClick={() => show(s.live ? "access" : "reset")}
+            onClick={() => {
+              show(s.live ? "access" : "reset");
+            }}
             disabled={busy}
           >
             {s.live ? <KeyRound /> : <RotateCcw />}
@@ -427,7 +430,20 @@ function App() {
                         <ShieldCheck />
                         {r.output ? "Verified on a copy" : "Fix withheld"}
                       </b>
-                      <h3>{r.rule.fix}</h3>
+                      <h3>
+                        {"proposedFix" in r
+                          ? (r.proposedFix ?? "No operation proposed")
+                          : r.rule.fix}
+                      </h3>
+                      {"testedFix" in r && !r.testedFix && (
+                        <p>No operation was tested.</p>
+                      )}
+                      {r.retired && (
+                        <p>
+                          Retired. Run a new investigation before publishing
+                          again.
+                        </p>
+                      )}
                       <p>{r.note}</p>
                       {r.output && <pre>{r.output}</pre>}
                     </div>
@@ -440,7 +456,7 @@ function App() {
                         Reviewer · Test quoted fields
                       </button>
                     )}
-                    {r.human && (
+                    {r.human && !r.retired && (
                       <p>
                         Reviewer correction passed.{" "}
                         {fix
@@ -475,6 +491,7 @@ function App() {
                     {r.output &&
                       !fix &&
                       !waiting &&
+                      !r.retired &&
                       r.status === "Verified" && (
                         <button
                           className="primary"
@@ -510,6 +527,12 @@ function App() {
                   <p className="hint">
                     <LockKeyhole />
                     Checks run on a copy. The original stays unchanged.
+                  </p>
+                )}
+                {r?.human && eligible && eligible.source !== id && (
+                  <p>
+                    Comparison uses the original {eligible.code} diagnosis from
+                    #{eligible.source}. To test the corrected fix, open #107.
                   </p>
                 )}
                 {eligible && eligible.source !== id && (
@@ -550,6 +573,23 @@ function App() {
                     <p>
                       Verified fixes for this topic will appear here after
                       approval.
+                    </p>
+                  </div>
+                )}
+                {r?.recalled && (
+                  <div className="lineage">
+                    <b>Memory handoff</b>
+                    <p>
+                      {r.rule.human
+                        ? "Reviewer"
+                        : s.tickets.find((x) => x.id === r.rule.source)
+                            ?.agent}{" "}
+                      #{r.rule.source} → {t.agent} #{id}
+                    </p>
+                    <p>
+                      {r.rule.code} ·{" "}
+                      {r.status === "Reused" ? "Verified reuse" : "Withheld"} ·
+                      Approval {r.rule.originRun?.slice(0, 8) ?? "unavailable"}
                     </p>
                   </div>
                 )}
@@ -967,7 +1007,16 @@ function App() {
         )}
       </main>
       {dialog && (
-        <dialog aria-label="Review action" onCancel={() => show("")}>
+        <dialog
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              show("");
+            }
+          }}
+          aria-label="Review action"
+          onCancel={() => show("")}
+        >
           <section>
             <div className="bar">
               <h2>
@@ -995,8 +1044,8 @@ function App() {
                   type="password"
                   aria-label="Reviewer key"
                   placeholder="Reviewer key"
-                  value={secret}
-                  onChange={(e) => key(e.target.value)}
+                  defaultValue={secret}
+                  ref={reviewInput}
                 />
               </>
             ) : dialog === "compare" ? (
@@ -1023,7 +1072,11 @@ function App() {
             )}
             <button
               className="primary"
-              onClick={() => (dialog === "access" ? show("") : act(dialog))}
+              onClick={() =>
+                dialog === "access"
+                  ? (key(reviewInput.current?.value.trim() ?? ""), show(""))
+                  : act(dialog)
+              }
             >
               {dialog === "access" ? "Done" : "Confirm " + dialog}
               <CheckCircle2 />

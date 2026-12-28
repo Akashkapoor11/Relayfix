@@ -51,6 +51,9 @@ class Run(BaseModel):
     preview: str
     human: bool = False
     ticket: int | None = None
+    retired: bool = False
+    proposedFix: str | None = None
+    testedFix: str | None = None
     parentRun: str | None = None
     provider: str | None = None
     model: str | None = None
@@ -83,6 +86,13 @@ class FailedComparison(BaseModel):
     at: int
     originRun: str
     requestId: str
+
+
+class LiveExport(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    mode: Literal["live"]
+    trials: list[Trial] = Field(min_length=1)
+    failedComparisons: list[FailedComparison] = Field(default_factory=list)
 
 
 class Event(BaseModel):
@@ -122,6 +132,7 @@ class Measurement(BaseModel):
 class Sample(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     raw: str = Field(min_length=1, max_length=1024)
+    sixDigitIds: bool = False
 
 
 class SampleCandidate(BaseModel):

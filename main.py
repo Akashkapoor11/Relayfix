@@ -194,7 +194,7 @@ def benchmark():
 @app.post("/api/sample", response_model=SampleCheck)
 def sample_check(sample: Sample):
     # Stateless diagnostic. Never creates a shared rule or a provider conversation.
-    return classify_sample(sample.raw)
+    return classify_sample(sample.raw, six_digit_ids=sample.sixDigitIds)
 
 
 @app.post("/api/{action}/{tid}", response_model=Revision)
@@ -250,6 +250,8 @@ async def update(
             preview=content(candidate),
             recalled=False,
             human=True,
+            proposedFix=candidate["fix"],
+            testedFix=candidate["fix"],
             trace=prior["trace"]
             + [["Reviewer correction", candidate["fix"]]]
             + checks
@@ -333,7 +335,7 @@ async def update(
             fresh=fresh,
             shared=shared,
         )
-        s["trials"] = ([trial] + s.get("trials", []))[:24]
+        s["trials"] = ([trial] + s.get("trials", []))[:64]
     elif action == "run":
         if any(item["source"] == tid for item in s["bank"].values()):
             raise HTTPException(
@@ -369,6 +371,10 @@ async def update(
         and prior["status"] == "Verified"
         and topic not in s["bank"]
     ):
+        if prior.get("retired"):
+            raise HTTPException(
+                409, "Retired approval. Investigate again before publishing."
+            )
         r = dict(prior["rule"])
         if action == "reconcile":
             if not live or pending.get(topic) != prior["runId"]:
@@ -437,6 +443,8 @@ async def update(
         if len(matches) != 1:
             raise HTTPException(409, "No active source to retire.")
         del s["bank"][matches[0]]
+        if prior:
+            prior["retired"] = True
     else:
         raise HTTPException(
             409, "Action unavailable. Refresh or check the ticket status."

@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from contracts import Trial
+from contracts import LiveExport
 from engine import TICKETS, rule, verify
 
 
@@ -21,6 +21,17 @@ def validate_pair(t):
         raise ValueError("Invalid comparison source or ticket")
     expected = rule(ticket)
     for arm in (t.fresh, t.shared):
+        if not arm.trace or any(
+            not label.strip() or not detail.strip() for label, detail in arm.trace
+        ):
+            raise ValueError("Missing decision trace")
+        if arm.modelCalls != (1 if arm.recalled else 2):
+            raise ValueError("Unexpected live model call count")
+        if arm.usage is not None and any(
+            n is not None and n > arm.usage
+            for n in (arm.prompt_tokens, arm.completion_tokens)
+        ):
+            raise ValueError("Token component exceeds total")
         if not arm.runId.strip() or arm.ticket not in (None, t.ticket) or arm.human:
             raise ValueError("Expected an automated run for the paired ticket")
         if any(getattr(arm.rule, k) != v for k, v in expected.items() if k != "source"):
@@ -63,13 +74,17 @@ def validate_pair(t):
 
 
 def summarize(data, input_rate=None, output_rate=None):
-    if data.get("mode") != "live":
-        raise ValueError(
-            "Live export required. Sandbox timings cannot measure AI savings."
-        )
-    trials = [Trial.model_validate(row) for row in data["trials"]]
-    if not trials:
-        raise ValueError("Empty export")
+    export = LiveExport.model_validate(data)
+    trials = export.trials
+    failures = export.failedComparisons
+    if len({f.requestId for f in failures}) != len(failures) or any(
+        f.ticket not in TICKETS
+        or not f.originRun.strip()
+        or not f.requestId.strip()
+        or f.at <= 0
+        for f in failures
+    ):
+        raise ValueError("Invalid comparison failure")
     if (input_rate is None) != (output_rate is None) or any(
         not math.isfinite(n) or n < 0
         for n in (input_rate, output_rate)
@@ -106,6 +121,12 @@ def summarize(data, input_rate=None, output_rate=None):
             return {"pairs": 0}
         return dict(
             pairs=len(complete),
+            freshP95=sorted(a for a, b in complete)[
+                math.ceil(0.95 * len(complete)) - 1
+            ],
+            sharedP95=sorted(b for a, b in complete)[
+                math.ceil(0.95 * len(complete)) - 1
+            ],
             freshMedian=median(a for a, b in complete),
             sharedMedian=median(b for a, b in complete),
             medianPairedSaving=median(a - b for a, b in complete),
@@ -121,12 +142,33 @@ def summarize(data, input_rate=None, output_rate=None):
                 input_rate * r.prompt_tokens + output_rate * r.completion_tokens
             ) / 1e6
 
+    families = {}
+    for t in trials:
+        ticket = TICKETS[t.ticket]
+        expected = verify(ticket, rule(ticket))[0]
+        row = families.setdefault(
+            ticket["topic"],
+            dict(
+                pairs=0,
+                valid=0,
+                traps=0,
+                reused=0,
+                withheldTraps=0,
+                freshCorrect=0,
+                sharedCorrect=0,
+                misses=0,
+            ),
+        )
+        row["pairs"] += 1
+        row["valid" if expected else "traps"] += 1
+        row["reused"] += int(t.shared.status == "Reused")
+        row["withheldTraps"] += int(expected is None and t.shared.output is None)
+        row["freshCorrect"] += int(t.fresh.output == expected)
+        row["sharedCorrect"] += int(t.shared.output == expected)
+        row["misses"] += int(not t.shared.recalled)
     return dict(
-        **(
-            {"incompletePairsRetained": len(data["failedComparisons"])}
-            if data.get("failedComparisons")
-            else {}
-        ),
+        byFamily=families,
+        incompletePairsRetained=len(failures),
         model=arms[0].model,
         completedPairs=len(trials),
         distinctTickets=len({t.ticket for t in trials}),

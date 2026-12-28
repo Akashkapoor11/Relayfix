@@ -14,6 +14,7 @@ class Scores(unittest.TestCase):
             row = investigate(item, hit)
             return dict(
                 row,
+                modelCalls=1 if hit else 2,
                 runId=str(bool(hit)),
                 model="example",
                 provider="mock",
@@ -50,10 +51,22 @@ class Scores(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(dict(data, trials=data["trials"] * 2))
 
+        self.assertEqual(result["byFamily"]["Column count"]["reused"], 1)
+        self.assertEqual(result["milliseconds"]["sharedP95"], 10)
+        for bad in ("bad", [{}], None):
+            with self.assertRaises(ValueError):
+                summarize(dict(data, failedComparisons=bad))
         pair = data["trials"][0]
         for change in (
             {"ticket": 103},
             {"ticket": 999},
+            {
+                "shared": dict(
+                    pair["shared"], usage=0, prompt_tokens=500, completion_tokens=None
+                )
+            },
+            {"shared": dict(pair["shared"], trace=[])},
+            {"fresh": dict(pair["fresh"], modelCalls=0)},
             {"shared": dict(pair["shared"], elapsedMs=float("inf"))},
             {"shared": dict(pair["shared"], elapsedMs=-1)},
             {"shared": dict(pair["shared"], usage=True)},
@@ -81,6 +94,7 @@ class Scores(unittest.TestCase):
                 result = investigate(ticket, hit)
                 return dict(
                     result,
+                    modelCalls=1 if hit else 2,
                     runId=f"{tid}-{bool(hit)}",
                     model="test",
                     provider="mock",

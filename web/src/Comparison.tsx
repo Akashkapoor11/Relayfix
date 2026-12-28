@@ -39,6 +39,12 @@ export function Comparison({ trial, live }: { trial: Trial; live: boolean }) {
           ? "Both runs searched Meko. Only the second could use an approved fix."
           : "Local rules · No model calls. Timings are in microseconds."}
       </p>
+      <p>
+        Approval {trial.originRun.slice(0, 8)} ·{" "}
+        {b.recalled
+          ? b.rule.code + " from #" + b.rule.source
+          : "No approved fix retrieved"}
+      </p>
       <div className="arms">
         {[a, b].map((v, i) => (
           <div className="arm" key={v.runId}>

@@ -13,6 +13,7 @@ const examples = {
   Ambiguous: 'id,city,qty\n42,"Agra, IN",08',
 };
 export function SampleLab() {
+  const [sixDigitIds, setWidth] = useState(false);
   const [raw, setRaw] = useState(examples.Delimiter);
   const [result, show] = useState<z.infer<typeof response>>();
   const [busy, wait] = useState(false);
@@ -33,7 +34,7 @@ export function SampleLab() {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json", "X-Relay": "1" },
-        body: JSON.stringify({ raw }),
+        body: JSON.stringify({ raw, sixDigitIds }),
       });
       if (!res.ok) throw Error();
       show(response.parse(await res.json()));
@@ -59,7 +60,10 @@ export function SampleLab() {
             disabled={busy}
             aria-pressed={raw === value}
             className="secondary"
-            onClick={() => change(value)}
+            onClick={() => {
+              setWidth(name === "Ambiguous");
+              change(value);
+            }}
           >
             {name}
           </button>
@@ -71,8 +75,23 @@ export function SampleLab() {
         rows={3}
         aria-label="Synthetic CSV"
         value={raw}
-        onChange={(e) => change(e.target.value)}
+        onChange={(e) => {
+          setWidth(false);
+          change(e.target.value);
+        }}
       />
+      <label className="schema">
+        <input
+          type="checkbox"
+          disabled={busy}
+          checked={sixDigitIds}
+          onChange={(e) => {
+            setWidth(e.target.checked);
+            change(raw);
+          }}
+        />{" "}
+        This import requires six-digit IDs
+      </label>
       <button
         className="primary"
         disabled={!raw.trim() || busy}

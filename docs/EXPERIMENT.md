@@ -5,7 +5,7 @@
 1. Investigate and publish #101. Open #102, investigate, then choose Compare with fresh diagnosis. Look for identical CSV and check the preserved 09 quantity.
 2. Open #103 and investigate. Compare again. Both should withhold the misleading rule in the sandbox. A rejected match is useful evidence of the verification policy.
 3. Test the quoted field correction, approve it and investigate #107. Open Activity and expand the original #103 rejection. The saved trace remains separate from the later correction.
-4. Open Performance and export comparisons. The PostgreSQL workspace snapshot keeps the last 24 completed comparisons. Reset clears sandbox evidence. Fix library counts use the last 100 decisions linked to each approval, excluding comparisons.
+4. Open Performance and export comparisons. The PostgreSQL workspace snapshot keeps the last 64 completed comparisons. Reset clears sandbox evidence. Fix library counts use the last 100 decisions linked to each approval, excluding comparisons.
 
 ## Live measurement protocol
 
@@ -22,6 +22,23 @@ python score_pairs.py comparisons.json
 ```
 
 For a simple model-only estimate, add --input-rate and --output-rate with the relevant USD prices per million tokens. This excludes Meko, hosting, discounts, cached pricing and retries. Omit rates if uncertain. Savings are paired fresh minus shared differences. Negative values mean reuse cost more. Each metric reports its own count of complete pairs. Check outputs against the fixture expectations. Output agreement cannot establish correctness by itself. The tool checks format and consistency, not provider authenticity. Retain the original portal evidence.
+
+## Coverage and interpretation
+
+Use a fresh benchmark workspace. The 24 repeats plus 16 traps fit in one 64-pair export. Save the positive checkpoint first, then analyse the final combined file separately. Do not concatenate overlapping snapshots. The 40 comparisons can use up to 160 model calls in addition to source setup. Check the budget before starting. This matrix is a project evaluation target.
+
+| Source | Expected repeat tickets | Misleading tickets |
+|---|---|---|
+| 101 | 102, 104, 105 | 103, 106 |
+| 107 | 108, 110, 111 | 109, 112 |
+| 113 | 114, 116, 117 | 115, 118 |
+| 119 | 120, 122, 123 | 121, 124 |
+| 125 | 126, 128, 129 | 127, 130 |
+| 131 | 132, 134, 135 | 133, 136 |
+| 137 | 138, 140, 141 | 139, 142 |
+| 143 | 144, 146, 147 | 145, 148 |
+
+The scorer compares each arm against the deterministic fixture verifier. A valid row withheld by both agents counts as agreement but fails both correctness checks. Inspect byFamily and distinctTickets for repeated measurements. P95 uses nearest rank on complete pairs and is unstable at small sample sizes. The first-versus-repeat table is separate from these controlled pairs. Keep human time separate. Report monetary estimates only with applicable rates. Match each outcome back to its agent, approval and Meko conversation. Verify multiple weak queries separately and report regressions alongside improvements.
 
 ## Regression matrix
 
