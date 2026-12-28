@@ -25,9 +25,9 @@ The three-pair pilot below includes the escalation and compares medians. Server 
 
 ### Three minutes with RelayFix
 
-1. **Teach Atlas** — Investigate #101 and publish the verified semicolon rule. Open #102 to see Nova reuse it without losing the leading zero in `09`.
-2. **Challenge the memory** — Open #103. Its address contains a comma inside quotes. Lumen retrieves the earlier fix, but the verifier withholds it. Test and publish the reviewer’s correction. Open #107 to see Atlas use that correction.
-3. **Inspect the result** — In Performance, compare a repeat against fresh diagnosis. Inspect the two traces, the sample sizes and the withheld outcomes. Try an unlabelled synthetic CSV and select Ambiguous to see why overlapping rules need review.
+1. **Teach Atlas** - Investigate #101 and publish the verified semicolon rule. Open #102 to see Nova reuse it without losing the leading zero in `09`.
+2. **Challenge the memory** - Open #103. Its address contains a comma inside quotes. Lumen retrieves the earlier fix, but the verifier withholds it. Test and publish the reviewer’s correction. Open #107 to see Atlas use that correction.
+3. **Inspect the result** - In Performance, compare a repeat against fresh diagnosis. Inspect the two traces, the sample sizes and the withheld outcomes. Try an unlabelled synthetic CSV and select Ambiguous to see why overlapping rules need review.
 
 The guided inbox uses 48 preclassified fixtures across eight families. Atlas, Nova and Lumen are named support roles with one configured model. ID padding in the unlabelled demo requires an explicit six-digit schema. The separate unlabelled sample check uses deterministic verification on the server, writes no workspace records and sends nothing to the AI providers.
 
