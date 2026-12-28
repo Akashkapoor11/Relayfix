@@ -2,7 +2,17 @@
 
 **Start with [ticket #103](#the-mismatch).** The agent retrieved a real, approved fix for a similar complaint. Testing it on a copy caught the mistake before it reached the customer.
 
-These screenshots document the project owner’s December 2026 pilot. The three comparisons below show RelayFix’s application traces. The [Meko Portal screenshots](#meko-portal) show the provider’s records.
+[First resolution vs. repeat](#first-resolution-vs-repeat) · [Paired comparisons](#same-ticket-comparisons) · [Meko Portal](#meko-portal) · [Desktop and mobile](#desktop-and-mobile)
+
+The live screenshots document the project owner’s December 2026 pilot. The three comparisons below show RelayFix’s application traces. The [Meko Portal screenshots](#meko-portal) show the provider’s records.
+
+## First resolution vs. repeat
+
+Atlas used 1,270 model tokens, 38.27 seconds and six steps to resolve #101. Nova reused that approved fix on #102 in 566 tokens, 22.03 seconds and five steps. The two tickets have different inputs. The next section controls for that difference.
+
+The reviewer’s correction on #103 has no recorded model token count or duration. The dashes in the table mean missing data. The 96 checks below the table are a separate local simulation.
+
+![First and repeat tickets, with the human correction measurements left blank](live-performance-pairs.png)
 
 ## Same-ticket comparisons
 
@@ -48,8 +58,27 @@ On #107, Atlas retrieved RF-02 from #103. Both outputs preserve the comma in `"P
 
 ![Meko memory breakdown and knowledge base](meko-analytics.png)
 
+**How to read the savings.** The [portal snapshot](../live-selflearning.json) records 26% less context sent per query against Meko’s baseline (about 1.3K vs. 1.8K tokens). RelayFix measures model tokens per ticket across two workflows. Its 43.6% reduction compares medians across three pairs. The percentages have different denominators and cannot be added.
+
+**Retrieval quality.** In the owner’s separate Analytics screenshot, 5 of 60 results scored high, 32 mid and 23 low. Meko grouped high and mid together for a 62% match score. This measures retrieval relevance. Ticket outcomes require separate verification. The [quoted-address query](../live-selflearning.json) improved from 0.539 to 0.8189 in one replay.
+
 **Report artifact.** The filename matches the prefix of the digest in the [pilot report](../live-report.json). The screenshot shows the listing. The report documents the owner’s historical read-back and its limitations.
 
 ![Meko artifact listing for relayfix-395d614d24b2.json](meko-artifact.png)
 
 [Self-learning result](../live-selflearning.json) · [Experiment protocol](../EXPERIMENT.md) · [Verification notes](../AUDIT.md)
+
+## Desktop and mobile
+
+These [Chromium test](../../tests/browser.py) screenshots show two separate **local sandbox** sessions. Each session approves #101 and reuses RF-01 on #102. Check the Memory handoff card for the source and recipient, then check the CSV for the preserved quantity `09`. The sandbox uses local rules and makes no live Meko calls.
+
+[Desktop · 1440 px](sandbox-1440.jpg) · [Mobile · 390 px](sandbox-390.jpg)
+
+![Desktop view with tickets, verified output and memory handoff side by side](sandbox-1440.jpg)
+
+<details>
+<summary>Mobile view · expand to inspect the handoff below the ticket</summary>
+
+![Mobile view showing Nova’s verified CSV followed by the shared rule and trace](sandbox-390.jpg)
+
+</details>

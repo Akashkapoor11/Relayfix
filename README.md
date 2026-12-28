@@ -178,5 +178,6 @@ The three projected layers correspond to Atlas (upper, violet), Nova (middle, cy
 
 The compact mobile view puts the ticket first. Use Browse tickets to expand search and filtering. The interface includes CSV download, an evidence timeline and measured local stage counts. Active highlights identify the assigned agent and do not imply an external AI connection.
 
-![Mobile layout](docs/phone.png)
-![Live performance pairs](docs/evidence/live-performance-pairs.png)
+**Local sandbox · Atlas hands off to Nova.** On #102, the Memory handoff card links Nova’s repair to the rule Atlas published on #101. [See the mobile view and browser test](docs/evidence/README.md#desktop-and-mobile).
+
+![Desktop sandbox showing source ticket 101, verified output and Nova’s decision trace](docs/evidence/sandbox-1440.jpg)
