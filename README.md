@@ -2,9 +2,26 @@
 
 **ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
-[All 15 screenshots](#evidence-gallery) · [Setup](#start-locally-with-postgresql-16) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
+[Support impact](#support-impact) · [All 15 screenshots](#evidence-gallery) · [Setup](#start-locally-with-postgresql-16) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
 
 **A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
+
+## Support impact
+
+A support agent can reuse a teammate’s repair without diagnosing the same CSV problem again. For example, [#107](docs/evidence/compare-107.jpg) reused a reviewer’s correction to keep `"Pune, IN"` in one column and preserve `05`. The earlier semicolon fix would have produced the wrong field count on [#103](docs/evidence/compare-103.jpg). RelayFix caught that mismatch on a copy and escalated it.
+
+**Two completed repairs, one escalation.** The historical pilot used synthetic tickets and live providers. For [#102](docs/evidence/compare-102.jpg) and #107, both approaches returned identical verified files. The table sums those two completed repairs. Both approaches escalated #103, so it contributes no completed repair to this table.
+
+| Combined work for two repairs | Fresh diagnosis | Approved reuse | Reduction |
+|---|---:|---:|---:|
+| Model calls | 4 | 2 | 2 (50%) |
+| Model tokens | 2,612 | 1,606 | 1,006 (38.5%) |
+| Server processing time | 90.00 s | 42.68 s | 47.32 s (52.6%) |
+| Workflow steps | 12 | 10 | 2 (16.7%) |
+
+The three-pair pilot below includes the escalation and compares medians. Server time excludes reviewer work. The pilot did not measure customer wait time, staff hours, paid costs or reopen rates.
+
+[Per-ticket measurements transcribed from screenshots](docs/pilot-pairs.csv) · [Check the arithmetic and 16 unlabelled samples](tests/test_impact.py) · [Field evaluation plan](docs/EXPERIMENT.md#field-evaluation)
 
 ### Three minutes with RelayFix
 

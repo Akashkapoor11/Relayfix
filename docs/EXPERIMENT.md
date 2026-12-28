@@ -60,3 +60,14 @@ python benchmark_live.py --run-pairs 1
 ```
 
 Check the traces and budget. To finish the valid phase after one successful pair use `--run-pairs 23`. Export comparisons in Performance, then use `--run-pairs 16` for the traps. Export again. The runner resumes from stored completed comparisons. It never publishes approvals, uploads reports or retries failed requests. It stops on retained failures or unexpected history. After a timeout, inspect the UI and provider activity before running again. If the automatic runner stops, use the manual procedure and retain any failed attempts. The output is an aggregate. Keep the raw exports private.
+
+## Field evaluation
+
+**What can be checked today.** Run `python -m unittest discover -s tests -p test_impact.py -v` from the repository root. The [pilot CSV](pilot-pairs.csv) is a manual transcription of the three [paired screenshots](evidence/README.md#same-ticket-comparisons). The test checks the medians against the historical report and sums the two matching repairs separately. The CSV cannot authenticate provider activity. The same test file checks eight exact repairs and eight withholding cases using unlabelled synthetic CSV inputs. These are local regression tests with known expectations.
+
+**Proposed study with support staff.** No field results have been collected. Start with synthetic samples and consenting support agents. Use fresh workspaces and a fixed set of previously approved fixes. Assign each participant different cases in both modes, balancing issue family, difficulty and order across participants. Never show one participant the same case twice. Keep the model, review policy and time limit fixed.
+
+1. Start timing at ticket open. End at independently verified resolution or record escalation, timeout or abandonment. Track active staff time and server latency separately.
+2. Have a reviewer who cannot see the mode compare every output with the expected cells. Count incorrect releases, unnecessary escalations, unresolved tickets and retries in each arm. Record whether the agent correctly rejected incompatible fixes.
+3. Report all assigned tickets, participants, completed repairs, median active minutes per correct repair and the fraction correctly resolved within the time limit. Show the counts by issue family. Retain failures in the denominator and give uncertain results explicitly.
+4. Report paid costs only when actual billing data are available. For any later approved production study, measure seven-day reopen rates separately and publish only anonymized aggregates. Never upload customer records to this demo.

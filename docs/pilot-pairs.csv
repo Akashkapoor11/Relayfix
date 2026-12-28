@@ -1,0 +1,4 @@
+ticket,outcome,fresh_tokens,shared_tokens,fresh_ms,shared_ms,fresh_steps,shared_steps,fresh_calls,shared_calls
+102,matching_csv,1345,759,35447.43,20695.48,6,5,2,1
+103,both_withheld,2659,693,59729.27,35558.03,5,5,2,1
+107,matching_csv,1267,847,54554.14,21986.41,6,5,2,1
