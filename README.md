@@ -2,7 +2,7 @@
 
 **ContextCon · Challenge 02 - Agentic Support ("Never Solve It Twice")**
 
-[Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
+[Meko screenshots and paired traces](docs/evidence/README.md) · [Challenge 02 requirements, live evidence and recording plan](docs/ContextCon-Checklist.md) · [Compare the same ticket with and without reuse](docs/EXPERIMENT.md) · [Verification report](docs/AUDIT.md) · [Render deployment and visitor verification guide](docs/RENDER.md)
 
 **A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
 
@@ -60,7 +60,7 @@ Both arms searched Meko. The experiment isolates permission to reuse a fix. The 
 
 - **Meko Portal Decision Trace (`#101`, `9 steps · 1 mem · 4 chunks · 1 memory promoted to KB`):**  
   ![Meko Portal Decision Trace](docs/evidence/meko-decision-trace.png)
-- **Meko Collective Learning & Knowledge (`13` conversations, `2` collective memories, `3` shared knowledge, `PLAYBOOK.md INDEXED`):**  
+- **Meko Collective Learning & Knowledge (`13` conversations, `2` collective memories, `3` shared knowledge):**<br>
   ![Meko Collective Learning](docs/evidence/meko-collective-learning.png)
 - **Cross-Agent Reuse (`#101 Atlas -> #102 Nova`, `1,270 -> 566` tokens `-55.4%`, `09` preserved):**  
   ![Live cross-agent reuse on #102](docs/evidence/live-102-nova-reuse.jpg)
@@ -71,7 +71,7 @@ Both arms searched Meko. The experiment isolates permission to reuse a fix. The 
   ![Meko Analytics](docs/evidence/meko-analytics.png)
   ![Meko Artifact](docs/evidence/meko-artifact.png)
 
-Additional screenshots: [#101 initial verification](docs/evidence/live-101-atlas.jpg) · [Performance pairs & local 96-check benchmark](docs/evidence/live-performance-pairs.png).
+[Inspect all three paired traces](docs/evidence/README.md) · [#101 initial verification](docs/evidence/live-101-atlas.jpg) · [Performance pairs & local 96-check benchmark](docs/evidence/live-performance-pairs.png).
 
 ## Start locally with PostgreSQL 16
 
