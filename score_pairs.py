@@ -10,7 +10,6 @@ from statistics import median
 from contracts import LiveExport
 from engine import TICKETS, rule, verify
 
-
 MEKO_WARNINGS = {"conversation_search_skipped", "memory_extraction_skipped"}
 
 
