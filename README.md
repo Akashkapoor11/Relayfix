@@ -10,6 +10,8 @@
 
 ## Support impact
 
+**[AI-assisted usability testing](docs/USABILITY.md)** · Five automated tasks passed at both desktop and mobile widths in Chromium. The checks covered copy-only repair, approval and reuse after reload, mismatch rejection, correction transfer and recovery from a missing quantity. These sandbox checks used synthetic inputs and no human participants. [Inspect the ten task results in GitHub Actions](https://github.com/Akashkapoor11/Relayfix/actions/runs/52510475480).
+
 A support agent can reuse a teammate’s repair without diagnosing the same CSV problem again. For example, [#107](docs/evidence/compare-107.jpg) reused a reviewer’s correction to keep `"Pune, IN"` in one column and preserve `05`. The earlier semicolon fix would have produced the wrong field count on [#103](docs/evidence/compare-103.jpg). RelayFix caught that mismatch on a copy and escalated it.
 
 **Two completed repairs, one escalation.** The historical pilot used synthetic tickets and live providers. For [#102](docs/evidence/compare-102.jpg) and #107, both approaches returned identical verified files. The table sums those two completed repairs. Both approaches escalated #103, so it contributes no completed repair to this table.
@@ -245,6 +247,7 @@ python -m unittest discover -s tests -v
 python -m playwright install chromium
 # With the built application running in sandbox mode on port 8000
 python tests/browser.py
+python tests/usability.py
 ```
 
 The checked-in GitHub Actions workflow also builds the container. The cloud handoff test mocks the provider and MCP calls.
