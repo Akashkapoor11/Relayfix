@@ -75,6 +75,8 @@ Both arms searched Meko. The experiment isolates permission to reuse a fix. The 
 
 [Live workflow](#live-workflow) · [Performance](#performance) · [Paired traces](#paired-traces) · [Meko Portal](#meko-portal) · [Desktop and mobile](#desktop-and-mobile) · [Measurement notes](docs/evidence/README.md)
 
+[Akash Kapoor’s G2 review of Meko](https://www.g2.com/products/meko/reviews/meko-review-14540026) describes the RelayFix pilot and the challenge of retrieving the right fix when two tickets sound alike.
+
 ### Live workflow
 
 **#101 · Atlas learns a fix.** Atlas tests a semicolon delimiter on a copy. The reviewer publishes the verified rule as RF-01.
