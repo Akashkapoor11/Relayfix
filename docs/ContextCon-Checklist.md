@@ -71,7 +71,9 @@ React calls FastAPI. PostgreSQL stores current approvals, revisions, paired expe
 
 ## Submission gates
 
-The HackerEarth submission guide and FAQ also list a presentation and a working demo URL. Prepare both, verify sharing from a signed-out browser and check the actual form before publishing. Hosting provider choice is independent of the demo link. The checklist below describes the shorter overview.
+**G2 Review Submission Link** — [Published Meko review by Akash K.](https://www.g2.com/products/meko/reviews/meko-review-14540026) · 28 December 2026. Use this individual review URL in the submission form.
+
+The submission form requires a presentation, video URL, repository URL and source archive. It also includes a demo link field. Check that reviewers can open shared links while signed out.
 
 The supplied overview gives 17 January 2027 at 11:59 PM Pacific, equivalent to 18 January at 1:29 PM IST. Verify the organizer portal for updates. Teams may have one to four members and participants must be at least 18. Registration and submission are separate account actions.
 
