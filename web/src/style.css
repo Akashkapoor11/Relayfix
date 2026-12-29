@@ -1374,3 +1374,47 @@ summary {
   margin: 5px 0 0;
   font-size: 13px;
 }
+.pilot {
+  margin-bottom: 24px;
+  padding: 10px 16px 18px;
+  border: 1px solid #534980;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #1d1a33, #101320);
+  overflow-wrap: anywhere;
+}
+.pilot summary {
+  font-weight: 700;
+  font-size: 16px;
+}
+.pilot-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  gap: 24px;
+  margin: 20px 0;
+}
+.pilot-detail img {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+.pilot h3 {
+  color: var(--green);
+}
+.pilot td,
+.pilot th {
+  padding: 9px 5px;
+  font-variant-numeric: tabular-nums;
+  position: static;
+}
+@media (max-width: 820px) {
+  .pilot-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pilot-detail img {
+    max-width: 360px;
+  }
+  .pilot table {
+    font-size: 12px;
+  }
+}

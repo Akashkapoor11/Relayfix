@@ -70,6 +70,18 @@ with sync_playwright() as p:
             click("Export decisions")
         assert "Escalated" in report.value.path().read_text()
         click("Performance")
+        page.locator(".pilot summary").click()
+        pilot = page.locator(".pilot")
+        pilot.get_by_text("Both runs escalated", exact=True).wait_for()
+        click("Pilot #107")
+        pilot.get_by_text("847", exact=True).wait_for()
+        click("Pilot #102")
+        pilot.get_by_text("759", exact=True).wait_for()
+        assert pilot.locator("img").evaluate(
+            "(el) => el.decode().then(() => el.naturalWidth > 0)"
+        )
+        assert page.evaluate("document.body.scrollWidth") <= width
+        page.locator(".pilot summary").click()
         page.get_by_text("Results by issue family", exact=False).wait_for()
         with page.expect_download() as export:
             click("Export comparisons")

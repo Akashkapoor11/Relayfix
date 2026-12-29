@@ -6,6 +6,8 @@
 
 **A support team should remember a fix and know when to reject it.** RelayFix lets a reviewer approve a tested CSV repair. Another agent can retrieve it through Meko, but the repair must still pass a copy-only check on the new sample.
 
+**Start with the failure on #103.** Run `docker compose up --build` from the project root and open [the recorded pilot](http://127.0.0.1:8000/?demo=1&evidence=1). No provider keys are required. Select #103 to inspect the rejected repair, then #107 to see the corrected rule work. Each ticket opens its original paired trace. [View the same evidence on GitHub](docs/evidence/README.md#the-mismatch).
+
 ## Support impact
 
 A support agent can reuse a teammate’s repair without diagnosing the same CSV problem again. For example, [#107](docs/evidence/compare-107.jpg) reused a reviewer’s correction to keep `"Pune, IN"` in one column and preserve `05`. The earlier semicolon fix would have produced the wrong field count on [#103](docs/evidence/compare-103.jpg). RelayFix caught that mismatch on a copy and escalated it.
@@ -22,6 +24,12 @@ A support agent can reuse a teammate’s repair without diagnosing the same CSV 
 The three-pair pilot below includes the escalation and compares medians. Server time excludes reviewer work. The pilot did not measure customer wait time, staff hours, paid costs or reopen rates.
 
 [Per-ticket measurements transcribed from screenshots](docs/pilot-pairs.csv) · [Verify the arithmetic and 19 unlabelled CSV cases](tests/test_impact.py) · [Field evaluation plan](docs/EXPERIMENT.md#field-evaluation)
+
+### Public data check
+
+We tested the unlabelled verifier on 34,313 place records from [World Cities](https://github.com/datasets/world-cities) and [GeoNames](https://www.geonames.org/). The two valid formats preserved all expected cells in 68,626 cases. The verifier withheld all 68,626 examples with missing quantities or unclosed quotes. The names and identifiers are public data. We generated the CSV errors and quantities. These checks exercise two local repair rules and do not extend the live pilot.
+
+[Reproduce the check and see attribution](docs/CITY-CHECK.md) · [Recorded totals](docs/city-results.json)
 
 ### Three minutes with RelayFix
 
@@ -66,7 +74,8 @@ The project owner recorded this pilot on live datapack `relayfix-contextcon` wit
 | **Median latency** | 54.55 s | 21.99 s | **-59.7% median latency (24.17 s median paired saving)** |
 | **Model calls / ticket** | 2 | 1 | **-50%** |
 | **Recall misses / Disagreements** | — | 0 / 0 | **2 matching CSV outputs and 1 joint withholding** |
-| **Meko Self-Learning (`selflearning_verify`)** | 0.539 (`mid`) | 0.8189 (`high`) | **+51.9% relative score (`improved`)** |
+
+**Separate self-learning check.** One [quoted-fields query](docs/live-selflearning.json) improved from 0.539 to 0.8189 (+51.9% relative) after the knowledge update. This is a before-and-after score for one query.
 
 Both arms searched Meko. The experiment isolates permission to reuse a fix. The percentages compare medians, while the median of paired latency differences is a separate measure. These three cases cannot establish general accuracy or dollar savings. The screenshots show the original pilot UI. The historical report stores the full precision needed to reproduce its SHA-256. See [verification notes](docs/AUDIT.md) for provenance and limits.
 
@@ -231,8 +240,8 @@ AMP is optional. Use the service's actual outbound ranges and check Meko allowli
 Use a disposable PostgreSQL database with permission to create schemas. Set TEST_DATABASE_URL in the test shell or point DATABASE_URL at the disposable database. Clear production secrets and use sandbox mode. Each database test creates its own schema and removes it at teardown. Browser tests use the running server on port 8000.
 
 ```sh
-python -m unittest discover -s tests -v
 python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
 python -m playwright install chromium
 # With the built application running in sandbox mode on port 8000
 python tests/browser.py

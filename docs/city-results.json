@@ -1,0 +1,27 @@
+{
+  "source_sha256": "c6bcb156ee41f8a3b513edc041b6a11b7a57e38bc318ab6f70dbcb23db7df914",
+  "places": 34313,
+  "non_ascii_names": 7136,
+  "checks": {
+    "semicolon": {
+      "tested": 34313,
+      "correct": 34313,
+      "released": 34313
+    },
+    "quoted": {
+      "tested": 34313,
+      "correct": 34313,
+      "released": 34313
+    },
+    "missing_quantity": {
+      "tested": 34313,
+      "correct": 34313,
+      "released": 0
+    },
+    "unclosed_quote": {
+      "tested": 34313,
+      "correct": 34313,
+      "released": 0
+    }
+  }
+}

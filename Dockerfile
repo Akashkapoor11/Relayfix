@@ -5,6 +5,8 @@ RUN npm ci --no-audit --no-fund
 COPY web/index.html web/vite.config.js web/tsconfig.json ./
 COPY web/public/ ./public/
 COPY web/src/ ./src/
+COPY docs/pilot-pairs.csv docs/city-results.json /docs/
+COPY docs/evidence/compare-*.jpg /docs/evidence/
 RUN npm run build
 
 FROM python:3.12-slim

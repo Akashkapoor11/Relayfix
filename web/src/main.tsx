@@ -1,3 +1,4 @@
+import { Pilot } from "./Pilot";
 import { SampleLab } from "./SampleLab";
 import { Summary } from "./Summary";
 import { currentTrial } from "./metrics";
@@ -47,7 +48,9 @@ const icons = [Inbox, BookOpen, ChartNoAxesCombined, History];
 function App() {
   const reviewInput = useRef<HTMLInputElement>(null);
   const [s, set] = useState<State>(),
-    [tab, go] = useState(0),
+    [tab, go] = useState(
+      new URLSearchParams(location.search).get("evidence") === "1" ? 2 : 0,
+    ),
     [id, pick] = useState(101),
     [q, search] = useState(""),
     [filter, choose] = useState("All"),
@@ -703,6 +706,7 @@ function App() {
         )}
         {tab === 2 && (
           <section>
+            <Pilot />
             {(trials.length > 0 || failedComparisons.length > 0) && (
               <>
                 <h2>Same-ticket comparisons</h2>
