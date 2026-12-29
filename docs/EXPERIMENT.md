@@ -21,6 +21,8 @@ From the source root, run the following on a live export.
 python score_pairs.py comparisons.json
 ```
 
+Provider notices remain visible in the decision trace. The scorer lists them under `providerWarnings` and excludes them from workflow step counts. Check any skipped search or memory extraction in Meko before interpreting the run.
+
 For a simple model-only estimate, add --input-rate and --output-rate with the relevant USD prices per million tokens. This excludes Meko, hosting, discounts, cached pricing and retries. Omit rates if uncertain. Savings are paired fresh minus shared differences. Negative values mean reuse cost more. Each metric reports its own count of complete pairs. Check outputs against the fixture expectations. Output agreement cannot establish correctness by itself. The tool checks format and consistency, not provider authenticity. Retain the original portal evidence.
 
 ## Coverage and interpretation

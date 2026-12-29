@@ -1,7 +1,7 @@
 import { Pilot } from "./Pilot";
 import { SampleLab } from "./SampleLab";
 import { Summary } from "./Summary";
-import { currentTrial } from "./metrics";
+import { currentTrial, decisionSteps } from "./metrics";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -726,7 +726,7 @@ function App() {
                 )}
                 <p>
                   Latest {trials.length} completed pairs · Both runs use the
-                  same input. Steps count trace entries. Matching outputs
+                  same input. Steps exclude provider warnings. Matching outputs
                   establish agreement only.
                 </p>
                 <button
@@ -770,8 +770,8 @@ function App() {
               {s.live
                 ? "Server time includes retrieval, model calls, verification and conversation save. Tokens cover model calls only."
                 : "Sandbox time measures local verification and decision construction. No model tokens are consumed."}{" "}
-              Steps count trace entries. Reviewer wait time is excluded. Only
-              linked successful repeats with a retained source appear here.
+              Steps exclude provider warnings. Reviewer wait time is excluded.
+              Only linked successful repeats with a retained source appear here.
             </p>
             <p>
               Decisions reviewed {decisions.length} · Successful reuses {reused}{" "}
@@ -823,7 +823,8 @@ function App() {
                               {a.usage ?? "—"} → {b.usage ?? "—"}
                             </td>
                             <td>
-                              {a.trace.length} → {b.trace.length}
+                              {decisionSteps(a.trace)} →{" "}
+                              {decisionSteps(b.trace)}
                             </td>
                             <td>
                               {a.human

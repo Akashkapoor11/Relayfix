@@ -57,7 +57,17 @@ class Scores(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize(dict(data, failedComparisons=bad))
         pair = data["trials"][0]
+        notice = ("Meko warning", "memory_extraction_skipped")
+        recorded = pair["shared"]["trace"]
+        warned = dict(pair["shared"], trace=[*recorded, notice])
+        exported = dict(data, trials=[dict(pair, shared=warned)])
+        summary = summarize(exported)
+        self.assertEqual(summary["steps"], result["steps"])
+        self.assertEqual(summary["providerWarnings"], {notice[1]: 1})
         for change in (
+            {"shared": dict(warned, trace=[notice])},
+            {"shared": dict(warned, trace=[("Verified", "mismatch"), notice])},
+            {"shared": dict(warned, trace=[*recorded, ("Meko warning", "other")])},
             {"ticket": 103},
             {"ticket": 999},
             {"at": 0},

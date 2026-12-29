@@ -1,3 +1,4 @@
+import { decisionSteps } from "./metrics";
 import type { State, Run } from "./contracts";
 type Trial = NonNullable<State["trials"]>[number];
 export function Trace({ run }: { run: Run }) {
@@ -50,7 +51,7 @@ export function Comparison({ trial, live }: { trial: Trial; live: boolean }) {
           <div className="arm" key={v.runId}>
             <small>{i ? "RECALL ENABLED" : "FRESH DIAGNOSIS"}</small>
             <h3>{v.status}</h3>
-            <b>{v.trace.length} steps</b> ·{" "}
+            <b>{decisionSteps(v.trace)} steps</b> ·{" "}
             {live
               ? v.elapsedMs == null
                 ? "Time unavailable"
@@ -59,7 +60,7 @@ export function Comparison({ trial, live }: { trial: Trial; live: boolean }) {
             {live && (
               <p>
                 {v.usage ?? "Unknown"} tokens · {v.modelCalls ?? "Unknown"}{" "}
-                model calls
+                {v.modelCalls === 1 ? "model call" : "model calls"}
               </p>
             )}
             <pre>{v.output ?? v.note}</pre>

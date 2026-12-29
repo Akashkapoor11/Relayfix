@@ -7,7 +7,7 @@ export function currentTrial(trials: Trial[], ticket: number, origin?: string) {
     : undefined;
 }
 
-function median(values: number[]) {
+export function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
@@ -52,4 +52,8 @@ export function outcomes(trials: Trial[]) {
     differences: trials.filter((t) => t.fresh.output !== t.shared.output)
       .length,
   };
+}
+
+export function decisionSteps(trace: [string, string][]) {
+  return trace.filter(([label]) => label !== "Meko warning").length;
 }

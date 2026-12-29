@@ -134,6 +134,18 @@ with sync_playwright() as p:
         print("Passed", width, flush=True)
         page.close()
 
+    # Follow the README link as a new visitor before any investigations.
+    page = b.new_page(viewport={"width": 390, "height": 844})
+    page.set_default_timeout(5000)
+    page.goto("http://127.0.0.1:8000/?demo=1&evidence=1")
+    pilot = page.locator(".pilot[open]")
+    pilot.get_by_text("Both runs escalated", exact=True).wait_for()
+    pilot.get_by_text("Tokens -43.6%").wait_for()
+    pilot.get_by_text("Server time -59.7%").wait_for()
+    pilot.get_by_text("137,252 of 137,252 expected outcomes").wait_for()
+    page.get_by_text("0 / 48 reviewed").wait_for()
+    page.close()
+
     # Local fixture only. Do not call an external provider or send a reviewer key.
     page = b.new_page()
 

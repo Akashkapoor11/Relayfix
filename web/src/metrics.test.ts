@@ -1,5 +1,11 @@
 import { it, expect } from "vitest";
-import { currentTrial, paired, outcomes, type Trial } from "./metrics";
+import {
+  currentTrial,
+  decisionSteps,
+  paired,
+  outcomes,
+  type Trial,
+} from "./metrics";
 const make = (a: number | null, b: number | null) =>
   ({
     ticket: 102,
@@ -38,4 +44,15 @@ it("requires the active approval", () => {
   expect(currentTrial([t], 102, "id")).toBe(t);
   expect(currentTrial([t], 102)).toBeUndefined();
   expect(currentTrial([t], 102, "replacement")).toBeUndefined();
+});
+
+it("keeps provider notices in the trace without inflating workflow steps", () => {
+  const trace: [string, string][] = [
+    ["Context search", "Hit"],
+    ["Reused", "Verified copy"],
+    ["Meko warning", "memory_extraction_skipped"],
+    ["Meko warning", "conversation_search_skipped"],
+  ];
+  expect(decisionSteps(trace)).toBe(2);
+  expect(trace).toHaveLength(4);
 });

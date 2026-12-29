@@ -11,6 +11,21 @@ from contracts import LiveExport
 from engine import TICKETS, rule, verify
 
 
+MEKO_WARNINGS = {"conversation_search_skipped", "memory_extraction_skipped"}
+
+
+def decision_trace(arm):
+    """Keep provider notices visible without counting them as workflow steps."""
+    steps = []
+    for label, detail in arm.trace:
+        if label == "Meko warning":
+            if detail not in MEKO_WARNINGS:
+                raise ValueError("Unexpected Meko warning")
+        else:
+            steps.append((label, detail))
+    return steps
+
+
 def validate_pair(t):
     ticket = TICKETS.get(t.ticket)
     if (
@@ -26,7 +41,8 @@ def validate_pair(t):
             not label.strip() or not detail.strip() for label, detail in arm.trace
         ):
             raise ValueError("Missing decision trace")
-        if arm.trace[-1][0] != arm.status:
+        steps = decision_trace(arm)
+        if not steps or steps[-1][0] != arm.status:
             raise ValueError("Trace outcome does not match the decision")
         if arm.modelCalls != (1 if arm.recalled else 2):
             raise ValueError("Unexpected live model call count")
@@ -190,7 +206,15 @@ def summarize(data, input_rate=None, output_rate=None):
         disagreements=sum(t.fresh.output != t.shared.output for t in trials),
         milliseconds=paired(lambda r: r.elapsedMs),
         tokens=paired(lambda r: r.usage),
-        steps=paired(lambda r: len(r.trace)),
+        steps=paired(lambda r: len(decision_trace(r))),
+        providerWarnings=dict(
+            Counter(
+                detail
+                for arm in arms
+                for label, detail in arm.trace
+                if label == "Meko warning"
+            )
+        ),
         modelCalls=paired(lambda r: r.modelCalls),
         estimatedModelUSD=paired(cost),
         inputUSDPerMillion=input_rate,

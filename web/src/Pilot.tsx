@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { median } from "./metrics";
 import records from "../../docs/pilot-pairs.csv?raw";
 import cities from "../../docs/city-results.json";
 import t102 from "../../docs/evidence/compare-102.jpg";
@@ -27,6 +28,12 @@ const rows = records
     const [id, status, ...values] = line.split(",");
     return { id, status, values: values.map(Number) };
   });
+function medianChange(column: number) {
+  const fresh = median(rows.map((r) => r.values[column]));
+  const recall = median(rows.map((r) => r.values[column + 1]));
+  const delta = (100 * (recall - fresh)) / fresh;
+  return (delta > 0 ? "+" : "") + delta.toFixed(1) + "%";
+}
 const checks = Object.values(cities.checks);
 const count = (n: number) => n.toLocaleString("en-US");
 const sec = (n: number) => (n / 1000).toFixed(2) + " s";
@@ -87,9 +94,9 @@ export function Pilot() {
             </tbody>
           </table>
           <p>
-            Across all three pairs, median tokens fell 43.6% and median server
-            time fell 59.7%. Two pairs produced matching files. One required
-            review. Staff time and paid costs were not measured.
+            Change in medians across all three pairs • Tokens {medianChange(0)}{" "}
+            · Server time {medianChange(2)}. Two pairs produced matching files.
+            One required review. Staff time and paid costs were not measured.
           </p>
         </div>
         <a href={image} target="_blank" rel="noreferrer">
